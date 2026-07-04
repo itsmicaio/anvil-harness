@@ -4,11 +4,12 @@
 - Always run language tools through `mise` (e.g. `mise exec -- node`, `pnpm`, `yarn`, `java`, `python`). Never call these binaries directly.
 
 ## Branching
-- Before starting a new feature, create a branch if one isn't already in place.
+- Before starting new work, create a branch if one isn't already in place — don't commit directly to the default branch.
 - Use conventional branch names: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `test/` (e.g. `feat/user-login`).
 
 ## Commits
 - Use Conventional Commits (e.g. `feat: ...`, `fix: ...`, `chore: ...`).
+- Commit or push only when I ask.
 
 ## GitHub
 - `gh` (GitHub CLI) is installed — prefer it for creating pull requests and reading restricted files.
