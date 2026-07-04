@@ -1,0 +1,9 @@
+# Whitelist: ignore everything at the top level, then re-include only the
+# hand-authored, portable config. Any new file/dir stays ignored by default.
+/*
+
+!/.gitignore
+!/CLAUDE.md
+!/settings.json
+!/notify-vscode.sh
+!/skills
