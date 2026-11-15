@@ -63,6 +63,8 @@ They overlap heavily, and every collision resolves by asking the same question: 
 
 Roughly half my projects have an `openspec/` root. The rest are config, script and content repos where a spec tree would be absurd, so they get the personal harness and no artifacts at all. Detection checks for the directory first, because the `openspec` CLI is pinned per-repo by `mise` and simply isn't on `PATH` in a repo that doesn't use it — a missing directory, a null root and an absent CLI all mean the same thing.
 
+[`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the public example of a project harness. Its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) holds five capability specs — `blog-content`, `post-authoring`, `post-pages`, `site-chrome`, `site-metadata` — compounded out of archived changes like [`add-visual-post-editor`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/changes/archive/2026-10-01-add-visual-post-editor), which shows the artifact shape the gate reviews: `proposal.md`, `design.md`, `tasks.md` and the spec deltas. Worth reading before the rest of this section, because everything below describes what gets added *around* that tree rather than any change to it.
+
 ### The gate
 
 OpenSpec covers explore → propose → apply → verify → archive, but nothing in it reviews a design *before* the code is written. `openspec-verify-change` checks that an implementation matches its artifacts, and only runs after the build. EGM fills that gap and nothing else: `/egm:egm-review` spawns the context-starved reviewers described above, then `/egm:egm-resolve` runs in my context and either defends each finding or folds it into the spec.
