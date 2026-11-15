@@ -4,6 +4,13 @@
 
 !/.gitignore
 !/CLAUDE.md
-!/settings.json
-!/notify-vscode.sh
+!/README.md
+!/RTK.md
+!/settings.example.json
 !/skills
+
+# The live settings.json is deliberately untracked: Claude Code, Serena and other
+# integrations rewrite it at runtime. settings.example.json is the hand-authored subset.
+
+# Download cache for skills synced from claude.ai — regenerated on startup.
+/skills/synced/

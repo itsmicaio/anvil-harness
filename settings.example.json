@@ -89,50 +89,65 @@
       "Bash(curl *-X PATCH*)"
     ]
   },
+  "model": "opus[1m]",
+  "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    },
+    "claude-fable-5-1": {
+      "effortLevel": "xhigh"
+    }
+  },
+  "tui": "fullscreen",
+  "theme": "dark-daltonized",
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true
+  },
   "hooks": {
     "PreToolUse": [
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/notify-vscode.sh\" question"
-          }
-        ]
-      },
-      {
-        "matcher": "ExitPlanMode",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/notify-vscode.sh\" plan"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/notify-vscode.sh\" permission"
+            "command": "rtk hook claude"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__serena__*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/serena-hooks auto-approve --client=claude-code"
           }
         ]
       }
     ],
-    "Stop": [
+    "SessionStart": [
       {
+        "matcher": "",
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/notify-vscode.sh\" idle"
+            "command": "$HOME/.local/bin/serena-hooks activate --client=claude-code"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/serena-hooks cleanup --client=claude-code"
           }
         ]
       }
     ]
-  },
-  "agentPushNotifEnabled": true,
-  "inputNeededNotifEnabled": true,
-  "effortLevel": "xhigh"
+  }
 }
