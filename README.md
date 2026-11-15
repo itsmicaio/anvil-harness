@@ -19,9 +19,11 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 
 ## Design principles
 
-Five ideas show up again and again across these files. They're the actual point of the repo.
+Six ideas show up again and again across these files. They're the actual point of the repo.
 
 **Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `review-pr` never touches the PR at all — it hands back findings and stops. The agent does the work; the decision to commit it stays mine.
+
+**The agent that wrote it doesn't grade it.** An agent that drafts a design and then reviews it in the same conversation rubber-stamps itself — it confirms its own reasoning because it remembers making it. So the review gate described in [Workflow](#workflow) runs in subagents with no conversation history, which see the document and the code it references and nothing else. Starving the reviewer of context is the point, not a limitation.
 
 **Facts you look up; decisions you ask.** From `grilling`:
 
@@ -46,6 +48,46 @@ Loaded into every session, in every project.
 | **GitHub** — prefer `gh` for PRs and restricted-file reads | |
 | **Shell commands** — flat, explicit, one command per line; no `for` loops, no `$(...)`, no variable assignments, even when more verbose | Readability, but mainly auto-approval: flat commands match the allowlist patterns below and run without prompting. A compound command doesn't |
 | **Working style** — ask before assuming; route consequential or hard-to-reverse work through `grilling` before building or planning; skip it for small reversible tasks | |
+| **Workflow** — two harnesses, a fresh-context review gate between specifying and building, three ceremony tiers | The longest section, and the one that keeps three opinionated tools from fighting. See [Workflow](#workflow) below |
+
+## Workflow
+
+Three tools here each ship a complete opinion about how software gets built: [OpenSpec](https://github.com/Fission-AI/OpenSpec) for specs, [EGM](https://github.com/google/elephant-goldfish-model) for review, `superpowers` for execution. Left alone they overlap badly — two of them own a design document, three of them want to own ideation. The `Workflow` section exists to assign each one a job and name the winner at every collision.
+
+The organising idea is that there are **two harnesses, not one pipeline**:
+
+- **Personal harness** — how I work. Applies in every repo, writes nothing into the repo.
+- **Project harness** — how a project records decisions. Only where `openspec/` exists.
+
+They overlap heavily, and every collision resolves by asking the same question: **what is the artifact of record?** In a repo with an `openspec/` root it's `openspec/changes/<id>/`. Everywhere else it's the plan file that plan mode already writes to `~/.claude/plans/` — outside the repo, so nothing gets committed. The review gate doesn't care which; it reviews whatever that artifact is.
+
+Roughly half my projects have an `openspec/` root. The rest are config, script and content repos where a spec tree would be absurd, so they get the personal harness and no artifacts at all. Detection checks for the directory first, because the `openspec` CLI is pinned per-repo by `mise` and simply isn't on `PATH` in a repo that doesn't use it — a missing directory, a null root and an absent CLI all mean the same thing.
+
+### The gate
+
+OpenSpec covers explore → propose → apply → verify → archive, but nothing in it reviews a design *before* the code is written. `openspec-verify-change` checks that an implementation matches its artifacts, and only runs after the build. EGM fills that gap and nothing else: `/egm:egm-review` spawns the context-starved reviewers described above, then `/egm:egm-resolve` runs in my context and either defends each finding or folds it into the spec.
+
+So the integration adds exactly two commands to a flow that already worked:
+
+```text
+/openspec-ff-change                        unchanged
+/egm:egm-review openspec/changes/<id>/     new
+/egm:egm-resolve                           new
+/openspec-apply-change                     unchanged
+/openspec-verify-change → archive → sync   unchanged
+```
+
+Findings are never committed. They're written to `.egm/`, ignored globally in `~/.config/git/ignore` rather than per-repo — one line keeps them out of every client repo without touching a single `.gitignore`. Only `egm-resolve`'s outcomes reach tracked files: the client sees a better spec, not the argument that produced it.
+
+### Tiers
+
+The gate isn't free; it spawns subagents every time. A process that charges two subagent reviews for a copy tweak is a process you abandon in a week, so ceremony scales with stakes. Default is **Standard**, "ff this" drops to Trivial, "grill this" raises to Consequential — and the rules force an escalate-and-ask when a change touches schema, public API, auth, money or anything cross-repo, regardless of what was asked for.
+
+### What's switched off
+
+`superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages the other two tools already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
+
+This is the [negative scoping](#design-principles) principle applied across plugins rather than within one: skills that declare their boundaries don't fight over triggers, and when they can't declare them, `CLAUDE.md` declares them on their behalf.
 
 ## Context economy
 
@@ -145,7 +187,7 @@ One known rough edge: because the `rtk` hook rewrites every Bash command before 
 
 ### Everything else
 
-`attribution: { commit: "", pr: "" }` suppresses the Claude co-author footer, which pairs with the Conventional Commits rule in `CLAUDE.md`. Plus `enabledPlugins` (the `superpowers` plugin from the official marketplace), `tui: fullscreen`, and `theme: dark-daltonized`.
+`attribution: { commit: "", pr: "" }` suppresses the Claude co-author footer, which pairs with the Conventional Commits rule in `CLAUDE.md`. Plus `enabledPlugins` — `superpowers` from the official marketplace and `egm` from Google's, the two halves of [Workflow](#workflow) above — along with `extraKnownMarketplaces`, `tui: fullscreen`, and `theme: dark-daltonized`.
 
 ## Using it yourself
 
@@ -158,6 +200,8 @@ The config references these by absolute path, and the hooks will no-op or fail w
 - `headroom` — the optimization proxy the `claude` alias wraps everything in
 - `rtk` — the per-command output condenser behind `RTK.md`
 - `serena` — language server integration
+- [`openspec`](https://github.com/Fission-AI/OpenSpec) — pinned per-repo by `mise`, never globally; the project harness is inert without it, which is deliberate
+- [`egm`](https://github.com/google/elephant-goldfish-model) — a plugin rather than a binary: `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm`. Its reviewers need a harness that can spawn fresh subagents, and Claude Code ≥ 2.1.271 for the `omitClaudeMd` support that makes their isolation real rather than nominal
 
 Deliberately **not** in this repo:
 
