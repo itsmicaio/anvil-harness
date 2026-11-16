@@ -62,7 +62,7 @@ Default **Standard**. "ff this" → Trivial. "grill this" → Consequential.
 |---|---|---|---|
 | Front | — | — | explore → egm-brainstorm → grilling |
 | Artifact | — | `ff-change` / plan file | `propose` / plan file |
-| Gate | — | `egm-review-loop`, reduced lenses | `egm-review` full + `egm-resolve` |
+| Gate | — | `egm-review` Preset 1, reduced lenses | `egm-review` Preset 0 full + `egm-resolve` |
 | Build | just do it | apply + TDD | apply + TDD |
 | Close | — | verify → archive → sync *(project only)* | same |
 
@@ -78,6 +78,36 @@ Default **Standard**. "ff this" → Trivial. "grill this" → Consequential.
 
 - OpenSpec change ids are kebab-case and map onto branch names: change `add-dark-mode` → branch `feat/add-dark-mode`, one worktree each.
 - Goldfish findings are never committed — only `egm-resolve`'s outcomes land in tracked files.
+
+### EGM dispatch
+
+Reviewer models and effort live in `/agents/*.md`. These do **not** replace the plugin's agents — both register, and which one you get depends entirely on the name you spawn:
+
+- `egm-design` — the local file, tiered.
+- `egm:egm-design` — the plugin's original, untiered, still inheriting the main model at `xhigh`.
+
+Never edit anything under `plugins/` — it is overwritten on update.
+
+Spawn the **bare** names (`egm-design`), which resolve to those files. If a skill tells you to spawn the `egm:`-scoped form, spawn the bare name instead. When a scoped agent is spawned anyway, pass model and effort explicitly from this table — a dispatch-time override outranks every definition, so the tiering holds regardless of which one resolved:
+
+| Lens | Model | Effort |
+|---|---|---|
+| `egm-inventive-catalyst` | `opus` | `xhigh` |
+| `egm-design` | `opus` | `high` |
+| `egm-zoom-out` | `opus` | `medium` |
+| `egm-implementation-readiness` | `opus` | `medium` |
+| `egm-codebase-details` | `sonnet` | `medium` |
+| `egm-synthesizer` | `sonnet` | `medium` |
+| `egm-comprehension` | `sonnet` | `low` |
+| `egm-structural` | `sonnet` | `low` |
+| `egm-style` | `sonnet` | `low` |
+
+At Standard tier, drop every `opus` above to `sonnet` and every effort a notch.
+
+- **Standard** — run `/egm:egm-review` at Preset 1 (uninterrupted), dropping `egm-inventive-catalyst` from stage 5 and `egm-style` from stage 9 (it already ran at stage 7). Put `Tier: standard` in the synthesizer's task text so it downshifts the roster to Sonnet and lowers effort a notch.
+- **Consequential** — Preset 0 and the full roster. Pass no `Tier:` line, so each reviewer uses its own model and effort.
+- The synthesizer sets `omitClaudeMd: true` and never sees this file, so anything it needs goes in its task text — alongside the `EGM artifact directory:` line it already requires.
+- Spawn reviewers by bare name (`egm-design`), never the `egm:`-scoped form, which bypasses the tiering.
 
 EGM artifact directory: .egm
 

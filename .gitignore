@@ -3,6 +3,7 @@
 /*
 
 !/.gitignore
+!/agents
 !/CLAUDE.md
 !/README.md
 !/RTK.md

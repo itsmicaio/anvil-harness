@@ -85,6 +85,25 @@ Findings are never committed. They're written to `.egm/`, ignored globally in `~
 
 The gate isn't free; it spawns subagents every time. A process that charges two subagent reviews for a copy tweak is a process you abandon in a week, so ceremony scales with stakes. Default is **Standard**, "ff this" drops to Trivial, "grill this" raises to Consequential — and the rules force an escalate-and-ask when a change touches schema, public API, auth, money or anything cross-repo, regardless of what was asked for.
 
+### The roster — `agents/`
+
+Ceremony scaling with stakes only helps if the ceremony itself is priced right, and for a long time it wasn't. All ten EGM agents declare `model: inherit`, so every one of them rode the global `opus[1m]` / `xhigh` setting — Opus at maximum effort, to check heading hierarchy against a template. At 22–46 subagent invocations for a single default-preset review, that compounds fast.
+
+`agents/*.md` fixes it. Each file carries only frontmatter and a pointer to the plugin's canonical persona, so the *content* stays upstream and only the *routing* is local — no fork, nothing under `plugins/` touched, and `rm -rf agents/` restores the status quo.
+
+The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline in `CLAUDE.md`, backed by a dispatch table that passes model and effort explicitly, since a per-invocation override outranks every definition.
+
+Judgment stays expensive; mechanics get cheap.
+
+| | Lenses |
+|---|---|
+| `opus` | `inventive-catalyst` (xhigh) · `design` (high) · `zoom-out`, `implementation-readiness` (medium) |
+| `sonnet` | `codebase-details`, `synthesizer` (medium) · `comprehension`, `structural`, `style` (low) |
+
+Effort is the sharper of the two dials, because it drives the thinking-token count that dominates each invocation. `comprehension` is the clearest case: it plays a naive first-time reader, and a model that quietly reasons its way around a gap in the prose defeats the whole lens. Low effort there isn't a saving, it's the persona.
+
+The synthesizer's override also pins down three things its canonical persona leaves open — spawn a stage's reviewers in one message so the stage costs one reviewer's latency instead of the sum, skip A/B duplicate instances unless the task says `AB: true`, and downshift the roster when the task says `Tier: standard`. It sets `omitClaudeMd: true` and so never reads the standing rules; anything it must know has to arrive in its task text.
+
 ### What's switched off
 
 `superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages the other two tools already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
@@ -186,6 +205,8 @@ One known rough edge: because the `rtk` hook rewrites every Bash command before 
 ### Model and effort
 
 `opus[1m]` — Opus on the 1M-token context — with `effortLevel: xhigh` globally and per-model pins in `modelSettings`. This harness leans on long research passes and multi-step skills, so it's tuned for depth over latency.
+
+That setting is for the main loop. Subagents used to inherit it too; [the roster](#the-roster--agents) now overrides them per lens, which is where the cost actually lives.
 
 ### Everything else
 
