@@ -67,16 +67,16 @@ Roughly half my projects have an `openspec/` root. The rest are config, script a
 
 ### The gate
 
-OpenSpec covers explore → propose → apply → verify → archive, but nothing in it reviews a design *before* the code is written. `openspec-verify-change` checks that an implementation matches its artifacts, and only runs after the build. EGM fills that gap and nothing else: `/egm:egm-review` spawns the context-starved reviewers described above, then `/egm:egm-resolve` runs in my context and either defends each finding or folds it into the spec.
+OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written. `openspec validate` checks a change against its schema, and the real proof only arrives after the build. EGM fills that gap and nothing else: `/egm:egm-review` spawns the context-starved reviewers described above, then `/egm:egm-resolve` runs in my context and either defends each finding or folds it into the spec.
 
 So the integration adds exactly two commands to a flow that already worked:
 
 ```text
-/openspec-ff-change                        unchanged
-/egm:egm-review openspec/changes/<id>/     new
-/egm:egm-resolve                           new
-/openspec-apply-change                     unchanged
-/openspec-verify-change → archive → sync   unchanged
+/opsx:propose                            unchanged
+/egm:egm-review openspec/changes/<id>/   new
+/egm:egm-resolve                         new
+/opsx:apply                              unchanged
+openspec validate → /opsx:archive        unchanged
 ```
 
 Findings are never committed. They're written to `.egm/`, ignored globally in `~/.config/git/ignore` rather than per-repo — one line keeps them out of every client repo without touching a single `.gitignore`. Only `egm-resolve`'s outcomes reach tracked files: the client sees a better spec, not the argument that produced it.

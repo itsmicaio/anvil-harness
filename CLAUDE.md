@@ -47,12 +47,12 @@ Two harnesses with a large overlap. Where they collide, the question that resolv
 
 ### Project harness (repos with `openspec/`)
 
-1. `/openspec-explore` → `/egm:egm-brainstorm` → `grilling` *(consequential only)*
-2. `/openspec-ff-change` (Standard) or `/openspec-propose` (Consequential)
+1. `/opsx:explore` → `/egm:egm-brainstorm` → `grilling` *(consequential only)*
+2. `/opsx:propose` — creates the change and every artifact in one step
 3. `/egm:egm-review openspec/changes/<id>/` ← same gate, retargeted
-4. `/egm:egm-resolve` — findings into `design.md` + `specs/`
-5. `/openspec-apply-change`, driven by superpowers/TDD
-6. `/openspec-verify-change` → `/openspec-archive-change` → `/openspec-sync-specs`
+4. `/egm:egm-resolve`, then `/opsx:update` to fold the outcomes back into the artifacts
+5. `/opsx:apply`, driven by superpowers/TDD
+6. `openspec validate` → `/opsx:archive` (answer **Sync now** — it runs `/opsx:sync` inline before moving the change)
 
 ### Tiers
 
@@ -61,7 +61,7 @@ Default **Standard**. "ff this" → Trivial. "grill this" → Consequential.
 | | Trivial | Standard | Consequential |
 |---|---|---|---|
 | Front | — | — | explore → egm-brainstorm → grilling |
-| Artifact | — | `ff-change` / plan file | `propose` / plan file |
+| Artifact | — | `/opsx:propose` / plan file | `/opsx:propose` / plan file |
 | Gate | — | `egm-review` Preset 1, reduced lenses | `egm-review` Preset 0 full + `egm-resolve` |
 | Build | just do it | apply + TDD | apply + TDD |
 | Close | — | verify → archive → sync *(project only)* | same |
