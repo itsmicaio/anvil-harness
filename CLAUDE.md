@@ -45,6 +45,8 @@ Two harnesses with a large overlap. Where they collide, the question that resolv
 4. `/egm:egm-resolve` — fold findings back into the plan
 5. superpowers: worktrees · TDD · verification · code review
 
+**The gate is mine to start, not yours.** EGM skills set `disable-model-invocation`, so you cannot invoke them — only I can, by typing the command. In plan mode this means: write the plan file, then **stop and hand me the exact command**. Do not call `ExitPlanMode` until `egm-resolve` has folded the findings back in. Exiting first ends plan mode and starts the build, which skips the gate entirely. `egm-resolve` can edit the plan file because plan mode permits exactly that one file.
+
 ### Project harness (repos with `openspec/`)
 
 1. `/opsx:explore` → `/egm:egm-brainstorm` → `grilling` *(consequential only)*

@@ -20,9 +20,17 @@ Escalate to Consequential **and ask first** when the change touches schema or mi
 
 | Trivial | Standard | Consequential |
 |---|---|---|
-| Just do it. | 1. plan mode → `~/.claude/plans/<name>.md`<br>2. `/egm:egm-review-loop <plan>`<br>3. `/egm:egm-resolve`<br>4. build | 1. `grilling`<br>2. plan mode → plan file<br>3. `/egm:egm-review <plan>`<br>4. `/egm:egm-resolve`<br>5. build |
+| Just do it. | 1. plan mode → `~/.claude/plans/<name>.md`<br>2. `/egm:egm-review-loop <plan>`<br>3. `/egm:egm-resolve`<br>4. approve `ExitPlanMode`<br>5. build | 1. `grilling`<br>2. plan mode → plan file<br>3. `/egm:egm-review <plan>`<br>4. `/egm:egm-resolve`<br>5. approve `ExitPlanMode`<br>6. build |
 
 Build means: worktree → TDD → verification → code review.
+
+### Where the gate sits relative to `ExitPlanMode`
+
+The gate runs **inside plan mode, before approval**. Claude cannot start it — EGM skills set `disable-model-invocation`, so the command only fires when you type it. Claude's job is to write the plan file, then stop and hand you the command.
+
+If Claude calls `ExitPlanMode` before the gate has run, **decline it** and type the review command instead. Approving ends plan mode and starts the build, and the gate is then reviewing a design that is already being implemented.
+
+`egm-resolve` edits the plan file in place, which plan mode allows — the plan file is the one file it permits. Once the findings are folded in, let Claude call `ExitPlanMode` and approve.
 
 ## 4. Project harness — `openspec/` present
 
