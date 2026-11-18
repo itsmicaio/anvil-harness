@@ -12,11 +12,22 @@ spec and ends when the user approves it. Phase 2 implements it and ends at a loc
 
 These hold for the entire run:
 
-- **Two checkpoints, no more.** Approving the spec, and the literal phrase `forge it`. If a
-  third mandatory question appears, something in this flow is wrong — name it rather than
-  asking it.
-- **Generate, don't interview.** Never ask a question whose answer you could assume and mark.
-  The artifact is the question.
+- **Two checkpoints, no more.** Approving the spec, and the literal phrase `forge it`. The
+  question round in step 7 is part of the first one, not a third — it happens once, against a
+  spec that already exists.
+- **Generate first, then ask.** Never interview before the artifact exists. Write the spec,
+  mark what you assumed, and *then* put those assumptions to the user as questions. The order
+  is the whole point: questions about a draft are concrete and cheap to answer, questions about
+  a blank page are expensive and usually wrong.
+- **Look things up; don't determine them.** If settling a question needs an experiment, a
+  benchmark or a prototype, it is an assumption to mark, not research to do now. Phase 1's
+  budget is measured in minutes, and it covers everything before the spec exists.
+- **One review pass, and it may not grow the spec.** Reviewers are cheap; reacting to them is
+  not. Every minute the document spends getting *longer* after review is a minute the staged
+  gate this skill replaced would have spent too.
+- **`grilling` may have run first.** When it did, its decisions are settled — carry them in,
+  never re-open them, and count its exploration against the same budget. Asking the same fork
+  twice in one session is the failure mode this whole skill exists to avoid.
 - **Reviewers never see this conversation.** They get file paths and parameters, nothing else.
   Conversation history leaking into a reviewer defeats the entire point of running one.
 - **Never invent a verification command, and never fabricate a passing test.** Discover what
@@ -35,7 +46,7 @@ directory is absent, that is the answer — not a problem to fix.
 
 This is the only difference between the two worlds. Everything below is identical.
 
-### 2. Explore before writing a line
+### 2. Explore before writing a line — then stop
 
 - Read the target repo's `CLAUDE.md` or `AGENTS.md`, and whatever reference files they point at.
 - Find what already exists and will be reused, citing `file:line`. Prefer extending existing
@@ -44,17 +55,30 @@ This is the only difference between the two worlds. Everything below is identica
 - Separate what you verified in the code from what you are assuming. Never present an
   assumption as a fact.
 
+**Name the question before you go looking.** Reading another system's source — over `gh api`,
+in a sibling repo, inside a running container — is legitimate and sometimes essential: when the
+spec is only correct if that system behaves a certain way, go find out. State the question,
+answer it, stop. What has no stopping point is *browsing* — code searches on a hunch, walking a
+container's filesystem, reading one more file in case it helps.
+
+Experiments stay out regardless — throwaway scripts, benchmarks, scoring candidate algorithms
+against real data. A question that needs one is a `⚠ decide`; Phase 2 settles it behind a test,
+where it is cheap to throw away.
+
+Roughly ten minutes, covering everything before the spec exists, `grilling` included. If you
+catch yourself reading without a question you could say out loud, stop and write the spec.
+
 ### 3. Generate direct, with the assumptions marked
 
 Write the whole artifact in one pass. Where you are unsure, assume the most reasonable default
 for this repo and mark it at the exact point with:
 
 ```
-⚠ decidir: <what you assumed, and the alternative you rejected>
+⚠ decide: <what you assumed, and the alternative you rejected>
 ```
 
 - **Intent decisions** — business rules, scope, externally visible behaviour — always get a
-  `⚠ decidir`, even when your assumption is good.
+  `⚠ decide`, even when your assumption is good.
 - **Implementation-only decisions** can be made silently.
 
 In an OpenSpec repo, follow the project's `/opsx:propose` flow and its schema artifacts
@@ -63,8 +87,12 @@ override**: where it tells you to ask the user about material ambiguity before c
 change, assume and mark instead. Everything else about that workflow stands, including its
 planning boundary.
 
-Without OpenSpec, write one plan file with: Resumo · A decidir · Goal · Constraints ·
-Acceptance Criteria (each testable) · Passos (each naming `file:line`) · Testes · Out of Scope.
+Without OpenSpec, write one plan file with: Summary · To decide · Goal · Constraints ·
+Acceptance Criteria (each testable) · Steps (each naming `file:line`) · Tests · Out of Scope.
+
+**Around fifteen steps is the ceiling.** Past that you are specifying a project, not a change,
+and everything downstream scales with it — review, fold-in, forks, time to the first line of
+code. Say so and propose a split.
 
 ### 4. Review it in isolation, one pass
 
@@ -88,12 +116,8 @@ with no fallback; omit it and you may get an audit of QPS and on-call triage ins
 review of your document.
 
 Standards live under `~/.claude/plugins/marketplaces/egm/resources/document_standards/`:
-
-| Reviewer | Standard |
-|---|---|
-| `egm-design` | `feature-spec-standard.md` |
-| `egm-implementation-readiness` | `implementation-readiness-standard.md` |
-| `egm-codebase-details` | `implementation-readiness-standard.md` |
+`feature-spec-standard.md` for `egm-design`, `implementation-readiness-standard.md` for the
+other two.
 
 **Confirm the standard file is readable before naming it.** A path that does not resolve makes
 the reviewer return an incomplete-review stub instead of findings, and that stub looks like a
@@ -103,7 +127,7 @@ Give `egm-codebase-details` the file list from step 2. It is the one lens that g
 degrades without a curated reading list — without one it falls back to unbounded Grep/Glob.
 
 If a reviewer fails, errors or times out, continue with the others and note it in one clause
-(`lente design indisponível`). Never block the spec on a reviewer failure.
+(`design lens unavailable`). Never block the spec on a reviewer failure.
 
 ### 5. Classify every finding by agency
 
@@ -113,29 +137,49 @@ decide who acts on each finding:
 - **Apply it yourself**, without asking, when the fix is mechanical and verifiable: a wrong
   path, steps in an impossible order, an acceptance criterion with no test, a repo convention
   violated, existing code that should have been reused.
-- **Escalate it** into a `⚠ decidir` at the exact point when the fix changes intent, scope, an
+- **Escalate it** into a `⚠ decide` at the exact point when the fix changes intent, scope, an
   external contract, or a trade-off.
 - **Tiebreaker:** if fixing it means choosing between two defensible behaviours, escalate.
 - **Discard** any finding whose evidence does not check out — a cited `file:line` that does not
   exist is a discarded finding, not a question for the user.
+
+**The review may not grow the document.** An apply is a correction in place: fix a wrong path,
+swap two steps, point an acceptance criterion at a test that exists. Adding a section, adding
+steps or renumbering is not an apply — escalate it in one line or discard it. A spec that
+leaves review longer than it entered was written by the reviewers.
 
 ### 6. Print
 
 Show the spec, then one line:
 
 ```
-Revisão isolada: <N> aplicados, <M> escalados (lentes: <list>)
+Isolated review: <N> applied, <M> escalated (lenses: <list>)
 ```
 
-### 7. Iterate
+### 7. Put the open decisions to the user — don't make them edit the file
 
-The user resolves the `⚠ decidir` markers and corrects anything wrong. Reprint only what
-changed. **Do not re-run the review** unless the user asks, or unless the change touched Passos,
-Acceptance Criteria or Testes.
+Every `⚠ decide` marker is a question. Ask it as one, with `AskUserQuestion`, rather than
+leaving the user to read the file and answer in prose. Reading a spec to hunt for markers and
+then describing corrections in writing is slower and more annoying than answering a fork
+directly — the markers stay in the file as the record, but they are not the interface.
+
+Rules for that round:
+
+- **One round, not a sequence.** Batch the decisions — `AskUserQuestion` takes up to four per
+  call, and two calls is the ceiling. If there are more than eight genuine forks, the spec is
+  too big; say so and propose splitting it.
+- **Each option carries your recommendation first**, with the tradeoff you are accepting.
+  These are assumptions you already made — say which one you'd keep and why.
+- **Order by blast radius**, so the answer that reshapes the most comes first.
+
+Fold the answers in and reprint only what changed. **The review does not run again** — not for
+changed Steps, not for changed Tests, not because the fold-in was large. Answering a fork
+changes Steps by definition, so any exception here is the rule in disguise. A fold-in that
+feels like it needs another look is telling you the spec is too big, not that it needs a pass.
 
 ### 8. Stop
 
-> Spec aprovada. Digite `forge it` para implementar.
+> Spec approved. Type `forge it` to implement.
 
 Wait for it. Spec approval is consent to the spec, not to write code. In an OpenSpec repo this
 is also exactly where `/opsx:propose`'s planning boundary falls — the two stops coincide.
@@ -157,13 +201,14 @@ Otherwise decide and proceed. Do not re-ask anything the spec already answered.
 ### 1. Isolate the work
 
 Create a worktree when the repo has uncommitted changes, so the current tree stays untouched.
-Branch name `feat/<change-id>` — an OpenSpec change id is already kebab-case and maps directly.
+Branch `<type>/<change-id>`, with the type matching the commit you will write (`feat`, `fix`,
+`docs`, `chore`…) — an OpenSpec change id is already kebab-case and maps directly.
 
 ### 2. Implement
 
 Drive the repo's apply loop where one exists (`/opsx:apply` walks `tasks.md` and flips
 `- [ ]` → `- [x]`), with the discipline from `superpowers:test-driven-development` on top:
-a failing test first, then the code that passes it. Without OpenSpec, the spec's Passos are
+a failing test first, then the code that passes it. Without OpenSpec, the spec's Steps are
 the task list.
 
 ### 3. Run the local gate — discover it, don't invent it
@@ -190,13 +235,16 @@ request; `forge it and push` authorizes both in one turn.
 - **This skill replaces the staged EGM gate, it does not wrap it.** `/egm:egm-review` still
   exists for deliberately hammering a document through all nine lenses — invoke it by hand when
   that is what you want. It is not part of this flow.
-- **Escalate before forging** when the change touches schema or migrations, auth or
-  permissions, money or billing, a public API or contract, or anything hard to unwind. Those go
-  through `grilling` first, then come back here with the decisions already made.
+- **Escalate before forging** when the change *itself* is hard to unwind — a migration that
+  rewrites data, a permission grant that takes effect, a billing path, a published contract.
+  Those go through `grilling` first and come back with the decisions made. **The test is what
+  acting on the change does, not what the diff touches.** A document that prescribes an
+  operational change carries that change's blast radius: an `AGENTS.md` is what an agent obeys,
+  and a plan that says "create these three tokens" is a credential change whose diff happens to
+  be markdown. Reverting the file does not revoke the token.
 - **The reviewers are read-only and write nothing.** This skill owns every file that gets
   written. Review findings are never committed.
-- The three reviewer definitions read their personas from
-  `~/.claude/plugins/marketplaces/egm/`, so they depend on the EGM plugin staying installed.
-  If it is removed, the symptom is the incomplete-review stub from step 4.
+- The three reviewers read their personas from `~/.claude/plugins/marketplaces/egm/`; if that
+  plugin is removed, the symptom is step 4's incomplete-review stub.
 - Keep this file short. It replaced a workflow that failed by accumulating ceremony; the same
   failure is available to it.

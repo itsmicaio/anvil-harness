@@ -66,9 +66,10 @@ OpenSpec covers explore → propose → apply → validate → archive, but noth
 
 ```text
 /fuza-forge "<what I want>"
-  spec written in one pass, assumptions marked ⚠ decidir inline
+  spec written in one pass, assumptions marked ⚠ decide inline
   three zero-context reviewers audit it in parallel
-  mechanical findings applied silently, judgment calls raised as ⚠ decidir
+  mechanical findings applied silently, judgment calls raised as ⚠ decide
+  every ⚠ decide put to me as a question, batched into one round
   → I approve the spec                        ← checkpoint 1
   → I type `forge it`                         ← checkpoint 2
   worktree · TDD · the repo's own verification gate
@@ -153,7 +154,7 @@ Neither layer lives in this repo: `rtk` is invoked by a hook, `headroom` by a sh
 Takes a feature from idea to committed code in one flow, with exactly two places where it stops for me. Generates the spec in a single pass with every assumption marked inline, has zero-context reviewers audit it, then implements with TDD once I approve. This is the skill `CLAUDE.md` routes substantive work through.
 
 - **Triggers on** — "implement X", "let's build Y", "add Z", or an explicit `/fuza-forge`. Not for trivial or localized changes; those just get done.
-- **What it does** — writes the artifact before asking anything, marking each assumption at the exact point with `⚠ decidir` rather than opening with a questionnaire. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls become `⚠ decidir` for me. After `forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
+- **What it does** — writes the artifact *before* asking anything, marking each assumption at the exact point with `⚠ decide`, then puts those markers to me as a single batched question round. The order is the point: a question about a draft is concrete, a question about a blank page is guesswork. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls join the question round. After `forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
 - **Where it stops** — twice: spec approval, and the literal phrase `forge it`. Then at a local commit. Push and PR are always a separate ask.
 - **Notable** — it replaced a nine-lens staged gate that failed by inflating documents faster than it improved them (see [Workflow](#workflow)). Its own last line is a warning against repeating that: *"It replaced a workflow that failed by accumulating ceremony; the same failure is available to it."*
 

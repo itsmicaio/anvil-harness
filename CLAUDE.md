@@ -36,7 +36,9 @@ Substantive work runs through the `fuza-forge` skill: it writes the spec, has is
 
 **Two checkpoints, and no tiers.** Approving the spec, and `forge it`. There is no preset to select, no review depth to choose, no tier to sort the task into. If a third mandatory question appears, tell me what forced it rather than asking it.
 
-**Escalate before forging** when the change touches schema or migrations, auth or permissions, money or billing, a public API or contract, or anything hard to unwind. Those go through `grilling` first and come back with the decisions already made — that is the Working Style rule above, not a second gate.
+**Escalate before forging** when the change *itself* is hard to unwind — a migration that rewrites data, a permission grant that takes effect, a billing path, a published contract. Those go through `grilling` first and come back with the decisions already made — that is the Working Style rule above, not a second gate.
+
+**The test is what acting on the change does, not what the diff touches.** A docs-only diff is not automatically low-risk: a document that prescribes an operational change carries that change's blast radius. An `AGENTS.md` is what an agent obeys, and a plan that says "create these three tokens" is a credential change whose diff happens to be markdown — reverting the file does not revoke the token. In `company-rules` especially, the markdown *is* the product.
 
 **Skip the whole thing** for small, well-specified, reversible work. Just do it.
 
