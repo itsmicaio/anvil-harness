@@ -14,14 +14,14 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 | `CLAUDE.md` | Standing rules, loaded into every session |
 | `RTK.md` | Contract for reading condensed command output; imported by `CLAUDE.md` |
 | `settings.example.json` | Permissions model, hooks, model and UI preferences |
-| `skills/` | Four workflow skills |
+| `skills/` | Five workflow skills |
 | `.gitignore` | The whitelist that keeps runtime state out |
 
 ## Design principles
 
 Six ideas show up again and again across these files. They're the actual point of the repo.
 
-**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `review-pr` never touches the PR at all — it hands back findings and stops. The agent does the work; the decision to commit it stays mine.
+**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `review-pr` never touches the PR at all — it hands back findings and stops. `fuza-forge` writes no code until I type `forge it`, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
 
 **The agent that wrote it doesn't grade it.** An agent that drafts a design and then reviews it in the same conversation rubber-stamps itself — it confirms its own reasoning because it remembers making it. So the review gate described in [Workflow](#workflow) runs in subagents with no conversation history, which see the document and the code it references and nothing else. Starving the reviewer of context is the point, not a limitation.
 
@@ -48,50 +48,56 @@ Loaded into every session, in every project.
 | **GitHub** — prefer `gh` for PRs and restricted-file reads | |
 | **Shell commands** — flat, explicit, one command per line; no `for` loops, no `$(...)`, no variable assignments, even when more verbose | Readability, but mainly auto-approval: flat commands match the allowlist patterns below and run without prompting. A compound command doesn't |
 | **Working style** — ask before assuming; route consequential or hard-to-reverse work through `grilling` before building or planning; skip it for small reversible tasks | |
-| **Workflow** — two harnesses, a fresh-context review gate between specifying and building, three ceremony tiers | The longest section, and the one that keeps three opinionated tools from fighting. See [Workflow](#workflow) below |
+| **Workflow** — one flow, two destinations, two human checkpoints; no tiers and no preset to pick | The section that keeps three opinionated tools from fighting. See [Workflow](#workflow) below |
 
 ## Workflow
 
 Three tools here each ship a complete opinion about how software gets built: [OpenSpec](https://github.com/Fission-AI/OpenSpec) for specs, [EGM](https://github.com/google/elephant-goldfish-model) for review, `superpowers` for execution. Left alone they overlap badly — two of them own a design document, three of them want to own ideation. The `Workflow` section exists to assign each one a job and name the winner at every collision.
 
-The organising idea is that there are **two harnesses, not one pipeline**:
+The organising idea is **one flow with two destinations**, not two harnesses. Every collision resolves by asking the same question: **what is the artifact of record?** In a repo with an `openspec/` root it's `openspec/changes/<id>/`. Everywhere else it's a plan file in `~/.claude/plans/` — outside the repo, so nothing gets committed. The flow itself doesn't branch on the answer; only the write path does.
 
-- **Personal harness** — how I work. Applies in every repo, writes nothing into the repo.
-- **Project harness** — how a project records decisions. Only where `openspec/` exists.
+Roughly half my projects have an `openspec/` root. The rest are config, script and content repos where a spec tree would be absurd, so they get a throwaway plan file and no artifacts in the repo at all. Detection checks for the directory first, because the `openspec` CLI is pinned per-repo by `mise` and simply isn't on `PATH` in a repo that doesn't use it — a missing directory, a null root and an absent CLI all mean the same thing.
 
-They overlap heavily, and every collision resolves by asking the same question: **what is the artifact of record?** In a repo with an `openspec/` root it's `openspec/changes/<id>/`. Everywhere else it's the plan file that plan mode already writes to `~/.claude/plans/` — outside the repo, so nothing gets committed. The review gate doesn't care which; it reviews whatever that artifact is.
+[`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the public example of a repo with an OpenSpec root. Its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) holds five capability specs — `blog-content`, `post-authoring`, `post-pages`, `site-chrome`, `site-metadata` — compounded out of archived changes like [`add-visual-post-editor`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/changes/archive/2026-10-01-add-visual-post-editor), which shows the artifact shape the gate reviews: `proposal.md`, `design.md`, `tasks.md` and the spec deltas. Worth reading before the rest of this section, because everything below describes what gets added *around* that tree rather than any change to it.
 
-Roughly half my projects have an `openspec/` root. The rest are config, script and content repos where a spec tree would be absurd, so they get the personal harness and no artifacts at all. Detection checks for the directory first, because the `openspec` CLI is pinned per-repo by `mise` and simply isn't on `PATH` in a repo that doesn't use it — a missing directory, a null root and an absent CLI all mean the same thing.
+### The flow — `fuza-forge`
 
-[`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the public example of a project harness. Its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) holds five capability specs — `blog-content`, `post-authoring`, `post-pages`, `site-chrome`, `site-metadata` — compounded out of archived changes like [`add-visual-post-editor`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/changes/archive/2026-10-01-add-visual-post-editor), which shows the artifact shape the gate reviews: `proposal.md`, `design.md`, `tasks.md` and the spec deltas. Worth reading before the rest of this section, because everything below describes what gets added *around* that tree rather than any change to it.
-
-### The gate
-
-OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written. `openspec validate` checks a change against its schema, and the real proof only arrives after the build. EGM fills that gap and nothing else: `/egm:egm-review` spawns the context-starved reviewers described above, then `/egm:egm-resolve` runs in my context and either defends each finding or folds it into the spec.
-
-So the integration adds exactly two commands to a flow that already worked:
+OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written, and the real proof only arrives after the build. `fuza-forge` fills that gap and owns the sequence end to end, with exactly two places where it stops for me:
 
 ```text
-/opsx:propose                            unchanged
-/egm:egm-review openspec/changes/<id>/   new
-/egm:egm-resolve                         new
-/opsx:apply                              unchanged
-openspec validate → /opsx:archive        unchanged
+/fuza-forge "<what I want>"
+  spec written in one pass, assumptions marked ⚠ decidir inline
+  three zero-context reviewers audit it in parallel
+  mechanical findings applied silently, judgment calls raised as ⚠ decidir
+  → I approve the spec                        ← checkpoint 1
+  → I type `forge it`                         ← checkpoint 2
+  worktree · TDD · the repo's own verification gate
+  → commit, and stop
 ```
 
-Findings are never committed. They're written to `.egm/`, ignored globally in `~/.config/git/ignore` rather than per-repo — one line keeps them out of every client repo without touching a single `.gitignore`. Only `egm-resolve`'s outcomes reach tracked files: the client sees a better spec, not the argument that produced it.
+Push and PR are never automatic; they take a separate ask. In an OpenSpec repo, `/opsx:propose`'s planning boundary falls on the same line as checkpoint 1, so the two agree rather than fight.
 
-### Tiers
+Findings are never committed. The reviewers are read-only and return their findings in the response — the skill owns every file that gets written, and what reaches tracked files is a better spec, not the argument that produced it.
 
-The gate isn't free; it spawns subagents every time. A process that charges two subagent reviews for a copy tweak is a process you abandon in a week, so ceremony scales with stakes. Default is **Standard**, "ff this" drops to Trivial, "grill this" raises to Consequential — and the rules force an escalate-and-ask when a change touches schema, public API, auth, money or anything cross-repo, regardless of what was asked for.
+### What the staged gate taught me
+
+This section used to describe a nine-lens, five-stage review gate with three ceremony tiers. It is worth recording why that went away, because the failure wasn't the one I expected.
+
+The gate worked. It was also abandoned mid-session the first time it met a real task. Its own output explains why: on one plan it produced 48 findings across three rounds and grew the document from 119 to 282 lines, and the consolidated report concluded that *"the review's main value was catching its own repairs."* Two of its three blockers had been **introduced by earlier resolution rounds**.
+
+That is the signature of a closed loop. Nine lenses auditing a document produce findings about the document; the fixes change the document; the changed document produces new findings. Nothing outside the loop can say *enough*. Adding tiers to make it cheaper treated the symptom — the cost was never the problem, the missing terminator was.
+
+So the rigor moved to where an external answer exists. A test passes or it doesn't; a type checks or it doesn't. The spec review shrank to one pass whose job is to catch what tests can't see — wrong file paths, an acceptance criterion with no test, a convention violated, existing code that should have been reused — and the verification weight moved into Phase 2. `/egm:egm-review` is still installed and still good at hammering a document through all nine lenses; it's just something I type deliberately, not a toll booth on every task.
+
+The second lesson was about **who classifies**. The staged gate sorted findings by severity, which meant all 48 arrived at my desk. The replacement sorts by *agency* — can the agent act on this alone, or does it need a human? Severity says how bad it is; agency says whose problem it is. Only the second one shortens the queue.
 
 ### The roster — `agents/`
 
-Ceremony scaling with stakes only helps if the ceremony itself is priced right, and for a long time it wasn't. All ten EGM agents declare `model: inherit`, so every one of them rode the global `opus[1m]` / `xhigh` setting — Opus at maximum effort, to check heading hierarchy against a template. At 22–46 subagent invocations for a single default-preset review, that compounds fast.
+All ten EGM agents declare `model: inherit`, so every one of them rode the global `opus[1m]` / `xhigh` setting — Opus at maximum effort, to check heading hierarchy against a template. That was indefensible at the staged gate's 22–46 invocations per review, and it's still wasteful at three.
 
 `agents/*.md` fixes it. Each file carries only frontmatter and a pointer to the plugin's canonical persona, so the *content* stays upstream and only the *routing* is local — no fork, nothing under `plugins/` touched, and `rm -rf agents/` restores the status quo.
 
-The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline in `CLAUDE.md`, backed by a dispatch table that passes model and effort explicitly, since a per-invocation override outranks every definition.
+The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline: spawn the bare name, never the `egm:`-scoped form. `fuza-forge` names all three explicitly for that reason.
 
 Judgment stays expensive; mechanics get cheap.
 
@@ -102,11 +108,13 @@ Judgment stays expensive; mechanics get cheap.
 
 Effort is the sharper of the two dials, because it drives the thinking-token count that dominates each invocation. `comprehension` is the clearest case: it plays a naive first-time reader, and a model that quietly reasons its way around a gap in the prose defeats the whole lens. Low effort there isn't a saving, it's the persona.
 
-The synthesizer's override also pins down three things its canonical persona leaves open — spawn a stage's reviewers in one message so the stage costs one reviewer's latency instead of the sum, skip A/B duplicate instances unless the task says `AB: true`, and downshift the roster when the task says `Tier: standard`. It sets `omitClaudeMd: true` and so never reads the standing rules; anything it must know has to arrive in its task text.
+`fuza-forge` uses three of them — `design`, `implementation-readiness` and `codebase-details` — spawned in a single message so the review costs one reviewer's latency instead of three. The other six stay for `/egm:egm-review` when I invoke it by hand.
+
+Two things bite when these personas run outside the staged flow that normally drives them. Each one branches on a `Mode` parameter that has no default, so omitting `Mode: REVIEW` can silently produce an audit of peak QPS and on-call triage instead of a review. And each expects a "Target Standard" path from its caller — if that path doesn't resolve, the adapter returns an incomplete-review stub rather than an error, which reads exactly like a clean result. Both failures look like success, which is why `fuza-forge` checks for them explicitly.
 
 ### What's switched off
 
-`superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages the other two tools already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
+`superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages `grilling` and `fuza-forge` already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
 
 This is the [negative scoping](#design-principles) principle applied across plugins rather than within one: skills that declare their boundaries don't fight over triggers, and when they can't declare them, `CLAUDE.md` declares them on their behalf.
 
@@ -139,6 +147,15 @@ The `--1m` flag preserves the 1M-token context window — which is exactly what 
 Neither layer lives in this repo: `rtk` is invoked by a hook, `headroom` by a shell alias, with its state in `~/.headroom/`. They're documented here anyway, because without them the config above doesn't describe how any of this actually runs.
 
 ## Skills
+
+### `fuza-forge`
+
+Takes a feature from idea to committed code in one flow, with exactly two places where it stops for me. Generates the spec in a single pass with every assumption marked inline, has zero-context reviewers audit it, then implements with TDD once I approve. This is the skill `CLAUDE.md` routes substantive work through.
+
+- **Triggers on** — "implement X", "let's build Y", "add Z", or an explicit `/fuza-forge`. Not for trivial or localized changes; those just get done.
+- **What it does** — writes the artifact before asking anything, marking each assumption at the exact point with `⚠ decidir` rather than opening with a questionnaire. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls become `⚠ decidir` for me. After `forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
+- **Where it stops** — twice: spec approval, and the literal phrase `forge it`. Then at a local commit. Push and PR are always a separate ask.
+- **Notable** — it replaced a nine-lens staged gate that failed by inflating documents faster than it improved them (see [Workflow](#workflow)). Its own last line is a warning against repeating that: *"It replaced a workflow that failed by accumulating ceremony; the same failure is available to it."*
 
 ### `grilling`
 
@@ -223,7 +240,7 @@ The config references these by absolute path, and the hooks will no-op or fail w
 - `headroom` — the optimization proxy the `claude` alias wraps everything in
 - `rtk` — the per-command output condenser behind `RTK.md`
 - `serena` — language server integration
-- [`openspec`](https://github.com/Fission-AI/OpenSpec) — pinned per-repo by `mise`, never globally; the project harness is inert without it, which is deliberate
+- [`openspec`](https://github.com/Fission-AI/OpenSpec) — pinned per-repo by `mise`, never globally; a repo without it simply gets a plan file instead, which is deliberate
 - [`egm`](https://github.com/google/elephant-goldfish-model) — a plugin rather than a binary: `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm`. Its reviewers need a harness that can spawn fresh subagents, and Claude Code ≥ 2.1.271 for the `omitClaudeMd` support that makes their isolation real rather than nominal
 
 Deliberately **not** in this repo:
