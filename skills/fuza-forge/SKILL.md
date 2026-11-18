@@ -217,6 +217,10 @@ Create a worktree when the repo has uncommitted changes, so the current tree sta
 Branch `<type>/<change-id>`, with the type matching the commit you will write (`feat`, `fix`,
 `docs`, `chore`…) — an OpenSpec change id is already kebab-case and maps directly.
 
+Put it inside the repo: `git worktree add -b <type>/<change-id> .claude/worktrees/<change-id> <default-branch>`,
+then `EnterWorktree` with that `path`. Never a sibling directory — outside the repo, every tool
+call stops for a permission prompt and the autonomous run stalls.
+
 The exception is a tree whose uncommitted edits are the ones this change builds on: a fresh
 worktree would not carry them. Commit that prior work separately first, then stay put.
 

@@ -53,6 +53,7 @@ Substantive work runs through the `fuza-forge` skill: it writes the spec, has is
 ### Conventions
 
 - OpenSpec change ids are kebab-case and map onto branch names: change `add-dark-mode` → branch `feat/add-dark-mode`, one worktree each.
+- Worktrees live inside the repo at `.claude/worktrees/<topic>` (globally gitignored) — never a sibling like `../<repo>-<topic>`. A path outside the repo puts every tool call behind a permission prompt.
 - Review findings are never committed — only the outcomes folded into the spec reach tracked files.
 
 @RTK.md
