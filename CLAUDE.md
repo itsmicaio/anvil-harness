@@ -41,11 +41,15 @@ Two harnesses with a large overlap. Where they collide, the question that resolv
 
 1. `grilling` — converge on decisions (consequential work only)
 2. plan mode → `~/.claude/plans/<name>.md`
-3. `/egm:egm-review` or `/egm:egm-review-loop` on the plan file ← Goldfish gate
+3. `/egm:egm-review <plan> Step: uninterrupted — no additional context files` ← Goldfish gate (Consequential swaps `uninterrupted` for `interactive`)
 4. `/egm:egm-resolve` — fold findings back into the plan
 5. superpowers: worktrees · TDD · verification · code review
 
 **The gate is mine to start, not yours.** EGM skills set `disable-model-invocation`, so you cannot invoke them — only I can, by typing the command. In plan mode this means: write the plan file, then **stop and hand me the exact command**. Do not call `ExitPlanMode` until `egm-resolve` has folded the findings back in. Exiting first ends plan mode and starts the build, which skips the gate entirely. `egm-resolve` can edit the plan file because plan mode permits exactly that one file.
+
+**The command you hand me always carries every input.** `egm-review` asks for anything it was not given: `Step` omitted triggers the preset gate, and `GoldfishContext` omitted triggers the context prompt. Both are questions I should never have to answer. `Step: uninterrupted` selects Preset 1 and `— no additional context files` counts as an explicit empty context, so the run reaches the first reviewer with zero turns spent. Write the plan path out in full; never hand me a command with a placeholder still in it.
+
+**`egm-review-loop` is not the gate.** It converges only on two consecutive clean rounds (cap 5) and takes a human turn per round, so a clean document still costs two full rounds. Reach for it only when I ask for it by name.
 
 ### Project harness (repos with `openspec/`)
 
@@ -64,7 +68,7 @@ Default **Standard**. "ff this" → Trivial. "grill this" → Consequential.
 |---|---|---|---|
 | Front | — | — | explore → egm-brainstorm → grilling |
 | Artifact | — | `/opsx:propose` / plan file | `/opsx:propose` / plan file |
-| Gate | — | `egm-review` Preset 1, reduced lenses | `egm-review` Preset 0 full + `egm-resolve` |
+| Gate | — | `egm-review` Preset 1, reduced lenses, stages dispatched in one message | `egm-review` Preset 0 full + `egm-resolve` |
 | Build | just do it | apply + TDD | apply + TDD |
 | Close | — | verify → archive → sync *(project only)* | same |
 
@@ -106,8 +110,10 @@ Spawn the **bare** names (`egm-design`), which resolve to those files. If a skil
 
 At Standard tier, drop every `opus` above to `sonnet` and every effort a notch.
 
-- **Standard** — run `/egm:egm-review` at Preset 1 (uninterrupted), dropping `egm-inventive-catalyst` from stage 5 and `egm-style` from stage 9 (it already ran at stage 7). Put `Tier: standard` in the synthesizer's task text so it downshifts the roster to Sonnet and lowers effort a notch.
-- **Consequential** — Preset 0 and the full roster. Pass no `Tier:` line, so each reviewer uses its own model and effort.
+- **Standard** — run `/egm:egm-review` at Preset 1 (uninterrupted), dropping `egm-inventive-catalyst` from stage 5, `egm-style` from stage 9 (it already ran at stage 7), and **stage 8 entirely**. Put `Tier: standard` in the synthesizer's task text so it downshifts the roster to Sonnet and lowers effort a notch.
+- **Stage 8 is dead weight at Preset 1.** Its job is to re-check altitude after stages 6 and 7 changed the document — but Preset 1 applies no fixes, so it re-reviews text identical to what stage 5 saw. With `egm-inventive-catalyst` already dropped, stage 5 and stage 8 become the same dispatch (`egm-zoom-out` on `full file`) against the same bytes. At Preset 0 it keeps its meaning: `egm-resolve` has edited the document by then, so run it.
+- **Dispatch the remaining Standard stages in a single message.** The 5 → 6 → 7 → 8 → 9 ordering exists because interactive runs mutate the document between stages. Uninterrupted, nothing mutates: stage 5 reads the full file, stage 6 reads it with no context, stage 7 reads `FeatureRange`, stage 9 reads `DetailedRange`, and none consumes another's report once stage 8 is gone. So issue all four spawns in one message, then consolidate the four reports into `consolidated_review_report.md` as the skill's uninterrupted subflow specifies. The gate costs one reviewer's latency instead of four. At Preset 0, keep them sequential — the checkpoints are the point.
+- **Consequential** — Preset 0, full roster, stages sequential. Pass no `Tier:` line, so each reviewer uses its own model and effort.
 - The synthesizer sets `omitClaudeMd: true` and never sees this file, so anything it needs goes in its task text — alongside the `EGM artifact directory:` line it already requires.
 - Spawn reviewers by bare name (`egm-design`), never the `egm:`-scoped form, which bypasses the tiering.
 
