@@ -89,6 +89,11 @@
       "Bash(curl *-X PATCH*)"
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "/bin/sh \"$HOME/.claude/statusline.sh\"",
+    "padding": 0
+  },
   "model": "opus[1m]",
   "effortLevel": "xhigh",
   "modelSettings": {

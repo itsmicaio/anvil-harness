@@ -9,6 +9,8 @@
 !/RTK.md
 !/settings.example.json
 !/skills
+!/statusline-context.py
+!/statusline.sh
 
 # The live settings.json is deliberately untracked: Claude Code, Serena and other
 # integrations rewrite it at runtime. settings.example.json is the hand-authored subset.
