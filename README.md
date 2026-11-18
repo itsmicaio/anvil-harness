@@ -96,16 +96,19 @@ The second lesson was about **who classifies**. The staged gate sorted findings 
 
 All ten EGM agents declare `model: inherit`, so every one of them rode the global `opus[1m]` / `xhigh` setting — Opus at maximum effort, to check heading hierarchy against a template. That was indefensible at the staged gate's 22–46 invocations per review, and it's still wasteful at three.
 
-`agents/*.md` fixes it. Each file carries only frontmatter and a pointer to the plugin's canonical persona, so the *content* stays upstream and only the *routing* is local — no fork, nothing under `plugins/` touched, and `rm -rf agents/` restores the status quo.
+`agents/*.md` fixes it. The nine EGM files carry only frontmatter and a pointer to the plugin's canonical persona, so the *content* stays upstream and only the *routing* is local — no fork, nothing under `plugins/` touched.
 
-The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline: spawn the bare name, never the `egm:`-scoped form. `fuza-forge` names all three explicitly for that reason.
+Three later files — `scout`, `forge-hand`, `gate-runner` — are standalone: they have no upstream, so the file *is* the persona. That splits the rollback in two, and the halves are not alike. Deleting an EGM file restores the plugin's untiered original. Deleting a standalone one makes `fuza-forge` spawn a name that resolves to nothing and fails silently, so those three live or die with the three dispatch blocks in `SKILL.md`.
+
+The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline: spawn the bare name, never the `egm:`-scoped form. `fuza-forge` names all three explicitly for that reason. The same discipline covers `scout`, `forge-hand` and `gate-runner`, for the opposite reason — they have no scoped twin to fall back to, so a typo resolves to nothing at all.
 
 Judgment stays expensive; mechanics get cheap.
 
-| | Lenses |
+| | Agents |
 |---|---|
 | `opus` | `inventive-catalyst` (xhigh) · `design` (high) · `zoom-out`, `implementation-readiness` (medium) |
-| `sonnet` | `codebase-details`, `synthesizer` (medium) · `comprehension`, `structural`, `style` (low) |
+| `sonnet` | `codebase-details`, `synthesizer`, `scout`, `forge-hand` (medium) · `comprehension`, `structural`, `style` (low) |
+| `haiku` | `gate-runner` (low) |
 
 Effort is the sharper of the two dials, because it drives the thinking-token count that dominates each invocation. `comprehension` is the clearest case: it plays a naive first-time reader, and a model that quietly reasons its way around a gap in the prose defeats the whole lens. Low effort there isn't a saving, it's the persona.
 
@@ -116,6 +119,8 @@ Two things bite when these personas run outside the staged flow that normally dr
 ### What's switched off
 
 `superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages `grilling` and `fuza-forge` already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
+
+`subagent-driven-development` is the one that was narrowed rather than switched off, and the distinction is behavioural, not territorial. `fuza-forge`'s `forge-hand` does implement a task at a time — but it cannot commit, the orchestrator reads every diff it returns, and it re-runs every test `forge-hand` claims before the single commit. The superpowers skill requires none of those, which is the whole reason it was off.
 
 This is the [negative scoping](#design-principles) principle applied across plugins rather than within one: skills that declare their boundaries don't fight over triggers, and when they can't declare them, `CLAUDE.md` declares them on their behalf.
 
@@ -136,12 +141,12 @@ A `PreToolUse` hook rewrites every Bash command to run under `rtk`, which conden
 Claude Code isn't launched directly here. `~/.zshrc` carries:
 
 ```sh
-alias claude="headroom wrap claude --1m"
+alias claude="headroom wrap claude --1m --model claude-opus-5-5"
 ```
 
 `headroom wrap` starts a local optimization proxy, points the client's API base URL at it, and launches Claude Code so every call routes through it — compressing context in flight rather than per command. Compressed spans are marked inline with a hash and pulled back with the `headroom_retrieve` MCP tool, served by the same binary.
 
-The `--1m` flag preserves the 1M-token context window — which is exactly what `"model": "opus[1m]"` in `settings.example.json` exists to use. The two settings are one decision made in two places.
+The `--1m` flag preserves the 1M-token context window, and `--model` pins which model gets it. Both have to be on the alias: `--1m` works by exporting `ANTHROPIC_MODEL` on the launched process, and that env var *outranks* `settings.json` — so the `model` key there is documentation, not the lever. Pass `--model` and `wrap` rewrites its value to carry the suffix (`claude-opus-5-5[1m]`), which is what keeps the flag from silently shadowing the window back down to 200k.
 
 `~/.zshenv` turns off the parts that aren't wanted — `HEADROOM_BEACON=off`, `DO_NOT_TRACK=1`, `HEADROOM_UPDATE_CHECK=off`, and `HEADROOM_CODE_MEMORY=none`, the last because Serena already provides code intelligence as its own MCP server and two overlapping code memories is one too many.
 
@@ -154,7 +159,7 @@ Neither layer lives in this repo: `rtk` is invoked by a hook, `headroom` by a sh
 Takes a feature from idea to committed code in one flow, with exactly two places where it stops for me. Generates the spec in a single pass with every assumption marked inline, has zero-context reviewers audit it, then implements with TDD once I approve. This is the skill `CLAUDE.md` routes substantive work through.
 
 - **Triggers on** — "implement X", "let's build Y", "add Z", or an explicit `/fuza-forge`. Not for trivial or localized changes; those just get done.
-- **What it does** — writes the artifact *before* asking anything, marking each assumption at the exact point with `⚠ decide`, then puts those markers to me as a single batched question round. The order is the point: a question about a draft is concrete, a question about a blank page is guesswork. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls join the question round. After `forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
+- **What it does** — writes the artifact *before* asking anything, marking each assumption at the exact point with `⚠ decide`, then puts those markers to me as a single batched question round. The order is the point: a question about a draft is concrete, a question about a blank page is guesswork. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls join the question round. The mechanical work runs on cheaper models — `scout` maps the repo, `forge-hand` implements a task at a time, `gate-runner` finds the verification command — while the orchestrator keeps what it can't delegate: it reads every diff it commits, re-runs every test, and runs the gate itself. After `forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
 - **Where it stops** — twice: spec approval, and the literal phrase `forge it`. Then at a local commit. Push and PR are always a separate ask.
 - **Notable** — it replaced a nine-lens staged gate that failed by inflating documents faster than it improved them (see [Workflow](#workflow)). Its own last line is a warning against repeating that: *"It replaced a workflow that failed by accumulating ceremony; the same failure is available to it."*
 
@@ -222,7 +227,7 @@ One known rough edge: because the `rtk` hook rewrites every Bash command before 
 
 ### Model and effort
 
-`opus[1m]` — Opus on the 1M-token context — with `effortLevel: xhigh` globally and per-model pins in `modelSettings`. This harness leans on long research passes and multi-step skills, so it's tuned for depth over latency.
+`claude-opus-5-5[1m]` — Opus 5.5 on the 1M-token context — with `effortLevel: xhigh` globally and per-model pins in `modelSettings`. The `xhigh` pin matters more than it looks: Opus 5.5 defaults to `medium`, a level below its predecessor's `high`. This harness leans on long research passes and multi-step skills, so it's tuned for depth over latency. Note that the real lever is the [alias](#headroom--per-session), not this key.
 
 That setting is for the main loop. Subagents used to inherit it too; [the roster](#the-roster--agents) now overrides them per lens, which is where the cost actually lives.
 

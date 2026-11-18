@@ -32,6 +32,14 @@ These hold for the entire run:
   Conversation history leaking into a reviewer defeats the entire point of running one.
 - **Never invent a verification command, and never fabricate a passing test.** Discover what
   the repo actually has.
+- **Delegate work, never accountability.** Tiered agents do the mechanical part — `scout`
+  maps, `forge-hand` implements, `gate-runner` discovers. You do not commit a diff you have
+  not read, and you do not report a gate you did not run yourself. A subagent's failing-test
+  output is *attested*, not observed, so re-run that task's test once at its close: a sonnet
+  agent writes plausible test output as easily as it runs the test.
+- **Spawn bare agent names only.** `scout`, `forge-hand` and `gate-runner` exist only in
+  `~/.claude/agents/`, so a misspelled name resolves to nothing and fails silently — exactly
+  how the `egm:`-scoped form fails.
 - **Phase 2 ends at a commit.** Push and PR require a separate, explicit request.
 
 ## Phase 1 — Spec
@@ -48,12 +56,17 @@ This is the only difference between the two worlds. Everything below is identica
 
 ### 2. Explore before writing a line — then stop
 
-- Read the target repo's `CLAUDE.md` or `AGENTS.md`, and whatever reference files they point at.
-- Find what already exists and will be reused, citing `file:line`. Prefer extending existing
-  code over adding new code.
-- Keep a short list of the files the change will touch — step 4 needs it.
-- Separate what you verified in the code from what you are assuming. Never present an
-  assumption as a fact.
+Dispatch `scout` (sonnet). It returns an inventory — files the change touches, what exists and
+should be reused, conventions that apply, VERIFIED separated from ASSUMED, all as `file:line`
+and never as code. That inventory is the file list step 4 hands to `egm-codebase-details`.
+Skip the dispatch when `grilling` already produced the map.
+
+Three things stay with you: read the target repo's `CLAUDE.md`/`AGENTS.md` **yourself**, since
+those are orders rather than inventory and a sonnet summary of your own rules is not your
+rules; open up to 5 files `scout` named, only when a Step needs a real signature rather than
+an address, and widen that yourself whenever a Step references a file `scout` missed, because
+`egm-codebase-details` degrades invisibly without a curated list; and never present an
+assumption as a fact.
 
 **Name the question before you go looking.** Reading another system's source — over `gh api`,
 in a sibling repo, inside a running container — is legitimate and sometimes essential: when the
@@ -204,23 +217,34 @@ Create a worktree when the repo has uncommitted changes, so the current tree sta
 Branch `<type>/<change-id>`, with the type matching the commit you will write (`feat`, `fix`,
 `docs`, `chore`…) — an OpenSpec change id is already kebab-case and maps directly.
 
+The exception is a tree whose uncommitted edits are the ones this change builds on: a fresh
+worktree would not carry them. Commit that prior work separately first, then stay put.
+
 ### 2. Implement
 
 Drive the repo's apply loop where one exists (`/opsx:apply` walks `tasks.md` and flips
-`- [ ]` → `- [x]`), with the discipline from `superpowers:test-driven-development` on top:
-a failing test first, then the code that passes it. Without OpenSpec, the spec's Steps are
-the task list.
+`- [ ]` → `- [x]`); without OpenSpec, the spec's Steps are the task list. Delegate each task
+to `forge-hand` (sonnet), handing it the absolute working directory, the spec, the task, and
+the running `file:line` list of what earlier tasks created — without that last item, task 5
+rewrites the helper task 3 added.
+
+It writes the failing test first and returns that output verbatim, per
+`superpowers:test-driven-development`. Read every diff it returns and re-run that task's test
+yourself before moving on. Append the running list to the artifact as you go: it is
+load-bearing and conversational memory does not survive compaction. One Conventional Commit at
+the end, not one per task.
 
 ### 3. Run the local gate — discover it, don't invent it
 
-In this order, stopping at the first that resolves:
+Dispatch `gate-runner` (haiku) **once**, for discovery only. It reads `mise.toml`,
+`package.json`, `pyproject.toml` and `Makefile`, and returns a command plus the `file:line` it
+came from. It has no shell on purpose: a discovered command is code the target repo authored,
+so it gets reviewed before it runs, not after.
 
-1. `mise tasks` — a check, test or lint task
-2. `package.json` scripts — prefer an aggregate (`check`, `verify`, `ci`); otherwise compose
-   whichever of `lint`, `typecheck`, `test` exist
-3. Python — `pyproject.toml` conventions (pytest, ruff, black)
-4. Nothing found → ask once what the command is, and suggest recording it in the repo's
-   `CLAUDE.md` so the question never repeats
+**You** run it — on the first pass and on every re-run. Reject any command that arrives
+without evidence. `NO GATE FOUND` routes to the one question only you can ask: what is the
+command, suggesting it be recorded in the repo's `CLAUDE.md` so it never repeats. Skip the
+dispatch entirely when that `CLAUDE.md`, which you read in Phase 1, already names it.
 
 Run language tools through `mise`. A gate that does not exist is not a passing gate — say so
 rather than claiming green.

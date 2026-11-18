@@ -34,7 +34,7 @@ Substantive work runs through the `fuza-forge` skill: it writes the spec, has is
 
 **Where the artifact lives.** `openspec/` present → `openspec/changes/<id>/`, and the project's `/opsx:*` commands own it. Absent → a plan file at `~/.claude/plans/<name>.md`. Check for the directory; never propose `openspec init`, and never let a command create a root as a side effect.
 
-**Two checkpoints, and no tiers.** Approving the spec, and `forge it`. There is no preset to select, no review depth to choose, no tier to sort the task into. If a third mandatory question appears, tell me what forced it rather than asking it.
+**Two checkpoints, and no tiers.** Approving the spec, and `forge it`. There is no preset to select, no review depth to choose, no tier to sort the task into. *Model* tiering is a different thing and stays — it is invisible, I never pick it, and it adds no checkpoint. If a third mandatory question appears, tell me what forced it rather than asking it.
 
 **Escalate before forging** when the change *itself* is hard to unwind — a migration that rewrites data, a permission grant that takes effect, a billing path, a published contract. Those go through `grilling` first and come back with the decisions already made — that is the Working Style rule above, not a second gate.
 
@@ -46,6 +46,7 @@ Substantive work runs through the `fuza-forge` skill: it writes the spec, has is
 
 - **superpowers in play:** `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `systematic-debugging`, `finishing-a-development-branch`.
 - **superpowers out:** `brainstorming` (superseded by `grilling`), and `writing-plans` / `executing-plans` / `subagent-driven-development` — the spec or `tasks.md` is the plan of record. This overrides `using-superpowers`' instruction to invoke any 1%-relevant skill.
+- **The `subagent-driven-development` ban is narrowed, not renamed.** `fuza-forge` delegates each task to `forge-hand`, and the difference is behavioural rather than a question of whose skill it is: `forge-hand` cannot commit, the orchestrator reads every diff it returns, and it re-runs every test `forge-hand` claims before the single commit at the end. The superpowers skill requires none of that — it lets a subagent own a task end to end. The day the reading and re-running stop, the ban applies again.
 - EGM skills are `disable-model-invocation: true`. `/egm:egm-review` is mine to type when I deliberately want a document hammered through all nine lenses; it is not part of the normal flow. The reviewer agents in `agents/` are dispatchable normally, and three of them are what `fuza-forge` uses.
 - Never edit anything under `plugins/` — it is overwritten on update.
 
