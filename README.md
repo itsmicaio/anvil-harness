@@ -141,12 +141,14 @@ A `PreToolUse` hook rewrites every Bash command to run under `rtk`, which conden
 Claude Code isn't launched directly here. `~/.zshrc` carries:
 
 ```sh
-alias claude="headroom wrap claude --1m --model claude-opus-5-5"
+alias claude="headroom wrap claude"
 ```
 
 `headroom wrap` starts a local optimization proxy, points the client's API base URL at it, and launches Claude Code so every call routes through it — compressing context in flight rather than per command. Compressed spans are marked inline with a hash and pulled back with the `headroom_retrieve` MCP tool, served by the same binary.
 
-The `--1m` flag preserves the 1M-token context window, and `--model` pins which model gets it. Both have to be on the alias: `--1m` works by exporting `ANTHROPIC_MODEL` on the launched process, and that env var *outranks* `settings.json` — so the `model` key there is documentation, not the lever. Pass `--model` and `wrap` rewrites its value to carry the suffix (`claude-opus-5-5[1m]`), which is what keeps the flag from silently shadowing the window back down to 200k.
+The alias deliberately passes **no model flags**, so `settings.json` is the single source of truth. Its `model` value carries the `[1m]` suffix, and that suffix is the thing that makes Claude Code send the `context-1m` beta header and unlock the 1M window.
+
+`headroom wrap` does offer a `--1m` flag that forces the same suffix through `ANTHROPIC_MODEL` — which *outranks* `settings.json` and shadows it. That flag exists for a narrower problem than it looks: behind a custom `ANTHROPIC_BASE_URL`, the `/model` picker's selection doesn't survive. Keeping it off the alias buys one place to change the model, and costs a silent failure mode — if the suffix in `settings.json` ever stops being honoured, the window drops to 200k with nothing to announce it. `/context` in a fresh session is the check.
 
 `~/.zshenv` turns off the parts that aren't wanted — `HEADROOM_BEACON=off`, `DO_NOT_TRACK=1`, `HEADROOM_UPDATE_CHECK=off`, and `HEADROOM_CODE_MEMORY=none`, the last because Serena already provides code intelligence as its own MCP server and two overlapping code memories is one too many.
 
@@ -227,7 +229,7 @@ One known rough edge: because the `rtk` hook rewrites every Bash command before 
 
 ### Model and effort
 
-`claude-opus-5-5[1m]` — Opus 5.5 on the 1M-token context — with `effortLevel: xhigh` globally and per-model pins in `modelSettings`. The `xhigh` pin matters more than it looks: Opus 5.5 defaults to `medium`, a level below its predecessor's `high`. This harness leans on long research passes and multi-step skills, so it's tuned for depth over latency. Note that the real lever is the [alias](#headroom--per-session), not this key.
+`claude-opus-5-5[1m]` — Opus 5.5 on the 1M-token context — with `effortLevel: xhigh` globally and per-model pins in `modelSettings`. The `xhigh` pin matters more than it looks: Opus 5.5 defaults to `medium`, a level below its predecessor's `high`. This harness leans on long research passes and multi-step skills, so it's tuned for depth over latency. This key is the lever: the [alias](#headroom--per-session) passes no model flags, precisely so nothing shadows it.
 
 That setting is for the main loop. Subagents used to inherit it too; [the roster](#the-roster--agents) now overrides them per lens, which is where the cost actually lives.
 
