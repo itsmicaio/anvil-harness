@@ -14,7 +14,7 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 | `CLAUDE.md` | Standing rules, loaded into every session |
 | `RTK.md` | Contract for reading condensed command output; imported by `CLAUDE.md` |
 | `settings.example.json` | Permissions model, hooks, model and UI preferences |
-| `skills/` | Five workflow skills |
+| `skills/` | Six workflow skills |
 | `.gitignore` | The whitelist that keeps runtime state out |
 
 ## Design principles
@@ -197,6 +197,15 @@ Advisory review of *someone else's* pull request. Does the analysis with me; nev
 - **What it does** — reads the PR body, linked issues, the full changed files plus their callers, repo conventions and `git log` on touched files; analyses for correctness, error handling, clarity, design, light security and performance.
 - **Where it stops** — hands back three things: ranked findings (**blocker → should-fix → nit**) anchored at `file:line` with ready-to-paste ` ```suggestion ` blocks, a manual verification checklist to run by hand, and a summary paragraph. Then it stops.
 - **Notable** — has a dedicated *"Hard constraints — read-only stance"* section: no `gh pr comment`, no `gh pr review`, no commits, no pushes, no file edits, no writing tests. The only permitted workspace action is a `gh pr checkout` I confirm first. Its closing rule: *"If you're ever unsure whether something counts as 'acting,' don't do it — hand it back to the user."*
+
+### `fuza-drill`
+
+Pair troubleshooting. Investigates a bug with me until it reaches a confirmed root cause; does the legwork itself and grills me only for what it can't reach.
+
+- **Triggers on** — typed only: `/fuza-drill <bug or symptom>`. Carries `disable-model-invocation: true` like `grill-me`, so it never competes with `systematic-debugging`'s any-bug trigger.
+- **What it does** — loads `systematic-debugging` for the method and layers a pairing protocol on top. Gathers evidence before asking anything: code, git history, logs, read-only MCP sources found at runtime via `ToolSearch`, and the existing repro. Keeps a visible Facts / Hypotheses / Eliminated ledger, and asks one question per turn, each naming the hypothesis it tests and what each answer would mean.
+- **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/fuza-forge` with the report, or file it with `create-issue` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
+- **Notable** — a cause counts as confirmed only when a check stated *before* it ran came out as predicted and a surviving rival predicted otherwise; *"it fits the facts"* earns only **probable**. Factual questions never mark a recommended option, because anchoring an observation corrupts the evidence.
 
 ## `settings.example.json`
 
