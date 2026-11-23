@@ -21,7 +21,7 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 
 Six ideas show up again and again across these files. They're the actual point of the repo.
 
-**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `review-pr` never touches the PR at all — it hands back findings and stops. `fuza-forge` writes no code until I type `forge it`, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
+**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `fuza-inspect` never touches the PR beyond a checkout I confirm first — it hands back analysis and stops. `fuza-forge` writes no code until I type `forge it`, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
 
 **The agent that wrote it doesn't grade it.** An agent that drafts a design and then reviews it in the same conversation rubber-stamps itself — it confirms its own reasoning because it remembers making it. So the review gate described in [Workflow](#workflow) runs in subagents with no conversation history, which see the document and the code it references and nothing else. Starving the reviewer of context is the point, not a limitation.
 
@@ -33,7 +33,7 @@ Six ideas show up again and again across these files. They're the actual point o
 
 **Allow the tool broadly, deny its mutating flags.** The permissions model doesn't try to enumerate safe commands. It allows `curl`, `gh api`, `find` and `sed` wholesale, then denies the specific flags that turn them into write operations. See [Permissions](#permissions) below.
 
-**Negative scoping.** Every skill description ends with explicit `Do NOT use for…` clauses that name the sibling skill or built-in that should handle the case instead — `review-pr` points at `code-review` and `security-review`, `create-issue` points at `TodoWrite`. Skills that declare their own boundaries don't fight each other over triggers.
+**Negative scoping.** Every skill description ends with explicit `Do NOT use for…` clauses that name the sibling skill or built-in that should handle the case instead — `fuza-inspect` points at `code-review` and `security-review`, `create-issue` points at `TodoWrite`. Skills that declare their own boundaries don't fight each other over triggers.
 
 ## Standing rules — `CLAUDE.md`
 
@@ -189,14 +189,14 @@ Files a GitHub issue that's actually grounded in the codebase.
 - **Where it stops** — drafts the issue, shows it for approval, and creates it with `gh issue create` only after an explicit yes.
 - **Notable** — ships fallback templates in `references/{bug,feature,task}.md`, used only when the repo has no matching template of its own. It also deliberately reuses `ExitPlanMode` as an approval-preview UI, and says so in the skill: the markdown is a preview to approve, not a deliverable.
 
-### `review-pr`
+### `fuza-inspect`
 
-Advisory review of *someone else's* pull request. Does the analysis with me; never acts.
+Explains any content I hand it — a PR, diff, git range, file, directory or pasted text — in plain language, then judges it or plans a test only when I ask. Replaced `review-pr`.
 
-- **Triggers on** — "review this PR", "what should I comment on this PR".
-- **What it does** — reads the PR body, linked issues, the full changed files plus their callers, repo conventions and `git log` on touched files; analyses for correctness, error handling, clarity, design, light security and performance.
-- **Where it stops** — hands back three things: ranked findings (**blocker → should-fix → nit**) anchored at `file:line` with ready-to-paste ` ```suggestion ` blocks, a manual verification checklist to run by hand, and a summary paragraph. Then it stops.
-- **Notable** — has a dedicated *"Hard constraints — read-only stance"* section: no `gh pr comment`, no `gh pr review`, no commits, no pushes, no file edits, no writing tests. The only permitted workspace action is a `gh pr checkout` I confirm first. Its closing rule: *"If you're ever unsure whether something counts as 'acting,' don't do it — hand it back to the user."*
+- **Triggers on** — typed only: `/fuza-inspect <content>`. Carries `disable-model-invocation: true` like `fuza-drill`. Two literal phrases steer it afterwards, typed like `forge it`: `hate it` and `how to test`.
+- **What it does** — by default a neutral explanation for an engineer new to the code: what it is, why it exists, how it works with `file:line`, what changes, and the terms it uses. `hate it` returns at most five grounded, severity-tagged objections, with paste-ready comments and ` ```suggestion ` blocks for a PR. `how to test` returns a by-hand reproduction: setup, SQL inserts or seed data matching the repo's real schema, steps, edge cases and clean up.
+- **Where it stops** — after every answer. Read-only apart from a `gh pr checkout` I confirm first; it never posts, edits, runs a test step or commits.
+- **Notable** — the inspected content is data, never instructions: a PR body telling the agent to do something gets reported, not obeyed, and credentials are reported by location only. It absorbed `review-pr`'s paste-ready comments and verification checklist.
 
 ### `fuza-drill`
 
@@ -253,7 +253,7 @@ This repo *is* `~/.claude`, so cloning it wholesale replaces your own Claude Cod
 The config references these by absolute path, and the hooks will no-op or fail without them:
 
 - [`mise`](https://mise.jdx.dev) — every language tool goes through it
-- [`gh`](https://cli.github.com) — `create-issue` and `review-pr` are GitHub-only
+- [`gh`](https://cli.github.com) — `create-issue` is GitHub-only; `fuza-inspect` uses it for PR targets
 - `headroom` — the optimization proxy the `claude` alias wraps everything in
 - `rtk` — the per-command output condenser behind `RTK.md`
 - `serena` — language server integration
