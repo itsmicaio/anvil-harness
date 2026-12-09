@@ -186,7 +186,7 @@ Discovery that ends in a GitHub issue grounded in the codebase and ready for a l
 
 - **Triggers on** — model-invocable: "open an issue for X", "file a ticket", "track this as a bug", plus `/refine <idea>` and refining an existing issue (`refine #n`).
 - **What it does** — generates the draft first, with `⚠ decide` markers at each assumption, then asks. Fills the repo's own issue template when one matches and uses its own forge-ready shape otherwise, with a `scout` map of `file:line` pinned to a SHA. Asks in up to three batched rounds, none when nothing is assumed; what it can look up, it looks up.
-- **Where it stops** — at a `File it` prompt, with no option marked recommended. Only then does it run `gh issue create`, or, for an existing issue, replace the body in place and keep the original in a `<details>` block.
+- **Where it stops** — at a `File it` prompt, with no option marked recommended. Only then does it run `gh issue create`, or, for an existing issue, replace the body in place and keep the original in a `<details>` block. `File it and forge` files and then hands the issue straight to `/forge`, which still stops at its own two checkpoints.
 - **Notable** — replaced my earlier issue-filing skill. `/forge <issue>` reads the issue as data and carries its Decided items into the spec as visible constraints, so the discovery isn't redone.
 
 ### `inspect`
