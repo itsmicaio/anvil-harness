@@ -16,6 +16,7 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 | `settings.example.json` | Permissions model, hooks, model and UI preferences |
 | `skills/` | Six workflow skills |
 | `.gitignore` | The whitelist that keeps runtime state out |
+| `LICENSE`, `LICENSES/` | MIT for the repo; Apache-2.0 text for the EGM adapters |
 
 ## Design principles
 
@@ -265,3 +266,10 @@ Deliberately **not** in this repo:
 - **MCP server configuration** — lives in `~/.claude.json`, outside this directory, and holds API keys
 - **Work-specific plugin marketplaces** — kept local
 - **All runtime state** — sessions, todos, history, caches, plugin stores
+
+## License
+
+Released under the [MIT License](LICENSE). Two parts come from elsewhere:
+
+- The nine `agents/egm-*.md` adapters are modified from [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) and remain under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
+- `skills/grilling` and `skills/grill-me` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock.
