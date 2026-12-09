@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Relentlessly stress-test a plan, design, or decision before any of it gets built — surface the single riskiest assumption, then put each open decision to the user one at a time with a recommended answer, until you reach a shared, defensible understanding. Explores the codebase to settle facts before asking. Use when the user wants to pressure-test their thinking, de-risk a design, or uses any 'grill', 'stress-test', 'poke holes', or 'what am I missing' trigger phrase — OR proactively, before consequential or hard-to-reverse work, when key decisions are still ambiguous. Ends by handing the agreed decisions to plan mode. Do NOT use for trivial or easily reversible tasks, for filing GitHub issues (that's create-issue), or for in-conversation task tracking (that's TodoWrite).
+description: Relentlessly stress-test a plan, design, or decision before any of it gets built — surface the single riskiest assumption, then put each open decision to the user one at a time with a recommended answer, until you reach a shared, defensible understanding. Explores the codebase to settle facts before asking. Use when the user wants to pressure-test their thinking, de-risk a design, or uses any 'grill', 'stress-test', 'poke holes', or 'what am I missing' trigger phrase — OR proactively, before consequential or hard-to-reverse work, when key decisions are still ambiguous. Ends by handing the agreed decisions to plan mode. Do NOT use for trivial or easily reversible tasks, for filing GitHub issues (that's refine), or for in-conversation task tracking (that's TodoWrite).
 ---
 
 # Grilling
@@ -98,5 +98,5 @@ If the session started already in plan mode, the synthesis *is* the plan — pre
 - **Recommendations must not railroad.** If you notice the user is deferring to your recommendations without engaging, slow down and ask for their reasoning — anchoring defeats the purpose.
 - **Never fake confidence.** "I don't have a strong lean here, and here's why it's genuinely a judgment call" is a valid recommendation.
 - **Stay read-only until handoff.** Explore all you want; change nothing until the plan is approved.
-- **This is the pre-plan stage.** It feeds plan mode and can feed `create-issue` (grill the design, then file the issue) — but it never files issues or tracks todos itself. For filing a GitHub issue use `create-issue`; for in-conversation task tracking use `TodoWrite`.
+- **This is the pre-plan stage.** It feeds plan mode and can feed `refine` (grill the design, then file it as an issue to forge later) — but it never files issues or tracks todos itself. For filing a GitHub issue use `refine`; for in-conversation task tracking use `TodoWrite`.
 - Prefer flat, one-command-per-line shell during exploration (matches the global shell-command convention), and run language tools through `mise`.
