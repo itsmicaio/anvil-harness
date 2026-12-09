@@ -21,7 +21,7 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 
 Six ideas show up again and again across these files. They're the actual point of the repo.
 
-**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `inspect` never touches the PR beyond a checkout I confirm first — it hands back analysis and stops. `forge` writes no code until I pick `Forge it` in its approval prompt, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
+**Every skill ends at a human checkpoint.** Not one of them acts on its own. `refine` stops at a `File it` prompt before it files or edits anything. `grilling` stays read-only until the plan is handed off. `inspect` never touches the PR beyond a checkout I confirm first — it hands back analysis and stops. `forge` writes no code until I pick `Forge it` in its approval prompt, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
 
 **The agent that wrote it doesn't grade it.** An agent that drafts a design and then reviews it in the same conversation rubber-stamps itself — it confirms its own reasoning because it remembers making it. So the review gate described in [Workflow](#workflow) runs in subagents with no conversation history, which see the document and the code it references and nothing else. Starving the reviewer of context is the point, not a limitation.
 
@@ -29,11 +29,11 @@ Six ideas show up again and again across these files. They're the actual point o
 
 > If something can be settled by exploring the environment (filesystem, git history, docs, running tools), go find it — don't spend the user's attention on it. Only genuine decisions, judgment calls, and preferences get put to the user.
 
-**Research over interrogation.** The corollary, stated in `create-issue`: *"Bias toward more research, not more questions. A well-grounded issue with two questions to the user is better than five questions and a thin body."* Attention is the scarce resource, not tokens.
+**Research over interrogation.** The corollary, stated in `refine`: *"Bias toward more research, not more questions. A well-grounded issue with two questions to the user is better than five questions and a thin body."* Attention is the scarce resource, not tokens.
 
 **Allow the tool broadly, deny its mutating flags.** The permissions model doesn't try to enumerate safe commands. It allows `curl`, `gh api`, `find` and `sed` wholesale, then denies the specific flags that turn them into write operations. See [Permissions](#permissions) below.
 
-**Negative scoping.** Every skill description ends with explicit `Do NOT use for…` clauses that name the sibling skill or built-in that should handle the case instead — `inspect` points at `code-review` and `security-review`, `create-issue` points at `TodoWrite`. Skills that declare their own boundaries don't fight each other over triggers.
+**Negative scoping.** Every skill description ends with explicit `Do NOT use for…` clauses that name the sibling skill or built-in that should handle the case instead — `inspect` points at `code-review` and `security-review`, `refine` points at `TodoWrite`. Skills that declare their own boundaries don't fight each other over triggers.
 
 ## Standing rules — `CLAUDE.md`
 
@@ -98,7 +98,7 @@ All ten EGM agents declare `model: inherit`, so every one of them rode the globa
 
 `agents/*.md` fixes it. The nine EGM files carry only frontmatter and a pointer to the plugin's canonical persona, so the *content* stays upstream and only the *routing* is local — no fork, nothing under `plugins/` touched.
 
-Three later files — `scout`, `forge-hand`, `gate-runner` — are standalone: they have no upstream, so the file *is* the persona. That splits the rollback in two, and the halves are not alike. Deleting an EGM file restores the plugin's untiered original. Deleting a standalone one makes `forge` spawn a name that resolves to nothing and fails silently, so those three live or die with the three dispatch blocks in `SKILL.md`.
+Three later files — `scout`, `forge-hand`, `gate-runner` — are standalone: they have no upstream, so the file *is* the persona. That splits the rollback in two, and the halves are not alike. Deleting an EGM file restores the plugin's untiered original. Deleting a standalone one makes `forge` spawn a name that resolves to nothing and fails silently, so those three live or die with their dispatch blocks in forge's `SKILL.md` — and, for `scout`, refine's.
 
 The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline: spawn the bare name, never the `egm:`-scoped form. `forge` names all three explicitly for that reason. The same discipline covers `scout`, `forge-hand` and `gate-runner`, for the opposite reason — they have no scoped twin to fall back to, so a typo resolves to nothing at all.
 
@@ -180,14 +180,14 @@ A thirteen-line wrapper that loads `grilling` and runs its process. All the logi
 
 - **Notable** — carries `disable-model-invocation: true`, so the model can't fire it on its own. The model-facing path is `grilling`; this one is mine. Worth stealing as a pattern whenever you want a skill available to a human but not auto-triggered.
 
-### `create-issue`
+### `refine`
 
-Files a GitHub issue that's actually grounded in the codebase.
+Discovery that ends in a GitHub issue grounded in the codebase and ready for a later `/forge`.
 
-- **Triggers on** — "open an issue for X", "file a ticket", "track this as a bug".
-- **What it does** — detects the target repo from the git remote (never from filesystem paths), finds the repo's own `.github/ISSUE_TEMPLATE`, reads the code behind any `file:line` reference, searches related issues/PRs and `git log -S`, then batch-asks only what it genuinely couldn't look up — priority, parent issue, repro steps.
-- **Where it stops** — drafts the issue, shows it for approval, and creates it with `gh issue create` only after an explicit yes.
-- **Notable** — ships fallback templates in `references/{bug,feature,task}.md`, used only when the repo has no matching template of its own. It also deliberately reuses `ExitPlanMode` as an approval-preview UI, and says so in the skill: the markdown is a preview to approve, not a deliverable.
+- **Triggers on** — model-invocable: "open an issue for X", "file a ticket", "track this as a bug", plus `/refine <idea>` and refining an existing issue (`refine #n`).
+- **What it does** — generates the draft first, with `⚠ decide` markers at each assumption, then asks. Fills the repo's own issue template when one matches and uses its own forge-ready shape otherwise, with a `scout` map of `file:line` pinned to a SHA. Asks in up to three batched rounds, none when nothing is assumed; what it can look up, it looks up.
+- **Where it stops** — at a `File it` prompt, with no option marked recommended. Only then does it run `gh issue create`, or, for an existing issue, replace the body in place and keep the original in a `<details>` block.
+- **Notable** — replaced my earlier issue-filing skill. `/forge <issue>` reads the issue as data and carries its Decided items into the spec as visible constraints, so the discovery isn't redone.
 
 ### `inspect`
 
@@ -204,7 +204,7 @@ Pair troubleshooting. Investigates a bug with me until it reaches a confirmed ro
 
 - **Triggers on** — typed only: `/investigate <bug or symptom>`. Carries `disable-model-invocation: true` like `grill-me`, so it never competes with `systematic-debugging`'s any-bug trigger.
 - **What it does** — loads `systematic-debugging` for the method and layers a pairing protocol on top. Gathers evidence before asking anything: code, git history, logs, read-only MCP sources found at runtime via `ToolSearch`, and the existing repro. Keeps a visible Facts / Hypotheses / Eliminated ledger, and asks one question per turn, each naming the hypothesis it tests and what each answer would mean.
-- **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/forge` with the report, or file it with `create-issue` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
+- **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/forge` with the report, or turn it into an issue with `/refine` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
 - **Notable** — a cause counts as confirmed only when a check stated *before* it ran came out as predicted and a surviving rival predicted otherwise; *"it fits the facts"* earns only **probable**. Factual questions never mark a recommended option, because anchoring an observation corrupts the evidence.
 
 ## `settings.example.json`
@@ -253,7 +253,7 @@ This repo *is* `~/.claude`, so cloning it wholesale replaces your own Claude Cod
 The config references these by absolute path, and the hooks will no-op or fail without them:
 
 - [`mise`](https://mise.jdx.dev) — every language tool goes through it
-- [`gh`](https://cli.github.com) — `create-issue` is GitHub-only; `inspect` uses it for PR targets
+- [`gh`](https://cli.github.com) — `refine` is GitHub-only; `inspect` uses it for PR targets
 - `headroom` — the optimization proxy the `claude` alias wraps everything in
 - `rtk` — the per-command output condenser behind `RTK.md`
 - `serena` — language server integration

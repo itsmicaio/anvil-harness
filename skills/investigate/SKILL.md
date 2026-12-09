@@ -1,6 +1,6 @@
 ---
 name: investigate
-description: Pair-troubleshoot a bug or symptom with the user until a root cause is confirmed — gathers every fact it can reach itself (code, git history, logs, read-only MCP sources, the existing repro), asks the user one question at a time only for what it cannot reach, keeps a visible ledger of Facts, Hypotheses and Eliminated, and ends with a root-cause report, not a fix. Typed only (`/investigate <bug or symptom>`). Do NOT use for planning or writing the fix (that's forge), for an autonomous debug-and-fix pass with no pairing (that's systematic-debugging), for stress-testing a plan (that's grilling), or for filing the bug (that's create-issue).
+description: Pair-troubleshoot a bug or symptom with the user until a root cause is confirmed — gathers every fact it can reach itself (code, git history, logs, read-only MCP sources, the existing repro), asks the user one question at a time only for what it cannot reach, keeps a visible ledger of Facts, Hypotheses and Eliminated, and ends with a root-cause report, not a fix. Typed only (`/investigate <bug or symptom>`). Do NOT use for planning or writing the fix (that's forge), for an autonomous debug-and-fix pass with no pairing (that's systematic-debugging), for stress-testing a plan (that's grilling), or for filing the bug (that's refine).
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ How this differs from its neighbours:
 - `superpowers:systematic-debugging` is the method this skill loads. It debugs and fixes on its own; this skill pairs with the user and stops at the report.
 - `grilling` stress-tests a plan. This skill interrogates a failure, and its questions are evidence requests, not decisions.
 - `forge` plans and writes the fix. This skill hands it the report.
-- `create-issue` files the bug. This skill can feed it the report.
+- `refine` turns the fix into an issue for a later `/forge`. This skill can feed it the report.
 
 ## Core rules
 
@@ -154,7 +154,7 @@ Revert all diagnostic edits first, then print the report and stop:
 
 **Next steps**
 - Plan the fix with `/forge`, using this report as its input.
-- If the fix should wait, file it with `create-issue`, handing over the report with secrets and PII redacted.
+- If the fix should wait, turn it into an issue with `/refine`, handing over the report with secrets and PII redacted.
 ```
 
 Then stop. Do not start the fix, commit, or invoke the next step yourself.
