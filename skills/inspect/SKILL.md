@@ -1,17 +1,17 @@
 ---
-name: fuza-inspect
-description: Explain any content the user gives — a PR, diff, git range, file, directory or pasted text — in plain language: what it does, why, and how it works, anchored at file:line. Then type `hate it` for the strongest grounded case against it (with paste-ready PR comments for a PR) or `how to test` for a by-hand reproduction with setup, seed data, steps and cleanup. Read-only apart from a user-confirmed `gh pr checkout`: never posts, edits, runs or commits. Typed only (`/fuza-inspect <content>`). Do NOT use for posting comments on or applying fixes to a diff (that's code-review), a deep security audit (that's security-review), or debugging a failure (that's fuza-drill).
+name: inspect
+description: Explain any content the user gives — a PR, diff, git range, file, directory or pasted text — in plain language: what it does, why, and how it works, anchored at file:line. Then type `hate it` for the strongest grounded case against it (with paste-ready PR comments for a PR) or `how to test` for a by-hand reproduction with setup, seed data, steps and cleanup. Read-only apart from a user-confirmed `gh pr checkout`: never posts, edits, runs or commits. Typed only (`/inspect <content>`). Do NOT use for posting comments on or applying fixes to a diff (that's code-review), a deep security audit (that's security-review), or debugging a failure (that's investigate).
 disable-model-invocation: true
 ---
 
-# Fuza Inspect
+# Inspect
 
 Understand content before judging it. You read what the user hands you, explain it in plain language, and stop. Two literal follow-up phrases, `hate it` and `how to test`, act on the same target. You never post, edit, run or commit anything.
 
 How this differs from its neighbours:
 - `code-review` reviews a working diff and can post comments or apply fixes. This skill only hands analysis back.
 - `security-review` is a deep security pass. This skill defers to it in one line.
-- `fuza-drill` hunts the root cause of a failure. This skill explains content that works or is proposed.
+- `investigate` hunts the root cause of a failure. This skill explains content that works or is proposed.
 - It replaced `review-pr`; `hate it` and `how to test` carry that skill's paste-ready comments and manual checklist.
 
 ## Hard constraints
@@ -41,13 +41,13 @@ If you are unsure whether something counts as acting, don't do it.
 
 ## Dispatch
 
-**Explain.** `/fuza-inspect <target>` always explains. The output ends with: Type `hate it` or `how to test`.
+**Explain.** `/inspect <target>` always explains. The output ends with: Type `hate it` or `how to test`.
 
 **Follow-ups.**
-- A message that is exactly `hate it` or `how to test` (trimmed, any case) runs that mode on the most recent `fuza-inspect` target in this conversation.
+- A message that is exactly `hate it` or `how to test` (trimmed, any case) runs that mode on the most recent `inspect` target in this conversation.
 - Anything else, including "I hate it", is ordinary chat.
 - When the target is a PR, re-read `headRefOid` first. If it moved, say so and re-read the diff.
-- If the target can't be recovered exactly, for example after the conversation was compacted, ask the user to re-run `/fuza-inspect <target>`.
+- If the target can't be recovered exactly, for example after the conversation was compacted, ask the user to re-run `/inspect <target>`.
 
 **No argument and no earlier target.** Inspect the current branch:
 1. `git symbolic-ref --short refs/remotes/origin/HEAD` finds the base branch. If that fails, ask which branch to compare against.

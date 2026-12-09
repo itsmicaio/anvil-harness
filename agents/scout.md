@@ -1,6 +1,6 @@
 ---
 name: scout
-description: Maps a repo so a spec can be written against it. Returns an inventory of file:line, never code. Use in fuza-forge Phase 1 to locate what a change touches and what already exists to reuse.
+description: Maps a repo so a spec can be written against it. Returns an inventory of file:line, never code. Use in the forge skill's Phase 1 to locate what a change touches and what already exists to reuse.
 tools: [Read, Grep, Glob]
 model: sonnet
 effort: medium

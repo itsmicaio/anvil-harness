@@ -1,9 +1,9 @@
 ---
-name: fuza-forge
-description: Takes a feature, fix or change from idea to committed code in one flow — generates the spec directly with every assumption marked inline, has zero-context reviewers audit it, then implements with TDD once you approve. Use when the user wants to build something of real substance — e.g. "implement X", "let's build Y", "add Z", or an explicit /fuza-forge. Stops at exactly two points: spec approval, and the literal phrase `forge it` before any code is written. Never pushes or opens a PR unless asked. Do NOT use for trivial, localized changes (just do them), for pressure-testing a design that is still undecided (that's `grilling`), for filing GitHub issues (that's `create-issue`), or for in-conversation task tracking (that's TodoWrite).
+name: forge
+description: Takes a feature, fix or change from idea to committed code in one flow — generates the spec directly with every assumption marked inline, has zero-context reviewers audit it, then implements with TDD once you approve. Use when the user wants to build something of real substance — e.g. "implement X", "let's build Y", "add Z", or an explicit /forge. Stops at exactly two points: spec approval, and an approval prompt before any code is written. Never pushes or opens a PR unless asked. Do NOT use for trivial, localized changes (just do them), for pressure-testing a design that is still undecided (that's `grilling`), for filing GitHub issues (that's `create-issue`), or for in-conversation task tracking (that's TodoWrite).
 ---
 
-# fuza-forge
+# forge
 
 One flow from idea to commit, with exactly two human checkpoints. Phase 1 produces a reviewed
 spec and ends when the user approves it. Phase 2 implements it and ends at a local commit.
@@ -12,7 +12,7 @@ spec and ends when the user approves it. Phase 2 implements it and ends at a loc
 
 These hold for the entire run:
 
-- **Two checkpoints, no more.** Approving the spec, and the literal phrase `forge it`. The
+- **Two checkpoints, no more.** Approving the spec, and the forge prompt in step 8. The
   question round in step 7 is part of the first one, not a third — it happens once, against a
   spec that already exists.
 - **Generate first, then ask.** Never interview before the artifact exists. Write the spec,
@@ -192,14 +192,16 @@ feels like it needs another look is telling you the spec is too big, not that it
 
 ### 8. Stop
 
-> Spec approved. Type `forge it` to implement.
+Ask with `AskUserQuestion`: "Forge this spec?", offering `Forge it`, `Forge it and push` and
+`Not yet`. Mark no option as recommended — this is consent, not a fork. `Not yet`, or free
+text, ends the turn. Typed approval does not count; ask the prompt again.
 
-Wait for it. Spec approval is consent to the spec, not to write code. In an OpenSpec repo this
-is also exactly where `/opsx:propose`'s planning boundary falls — the two stops coincide.
+Wait for the pick. Spec approval is consent to the spec, not to write code. In an OpenSpec repo
+this is also exactly where `/opsx:propose`'s planning boundary falls — the two stops coincide.
 
 ## Phase 2 — Forge
 
-**Autonomy contract: once the user says `forge it`, you own it to a green local gate.** Run
+**Autonomy contract: once the user picks `Forge it`, you own it to a green local gate.** Run
 this phase end to end without asking for further confirmation. Act on your own tool calls —
 edits, tests, git — and take responsibility for the implementation decisions. Stop only when:
 
@@ -256,7 +258,7 @@ rather than claiming green.
 ### 4. Commit, then stop
 
 Commit to the branch using Conventional Commits. **Stop there.** Push and PR are a separate
-request; `forge it and push` authorizes both in one turn.
+request; picking `Forge it and push` authorizes both in one turn.
 
 ## Notes
 

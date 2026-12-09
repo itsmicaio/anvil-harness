@@ -1,6 +1,6 @@
 ---
 name: gate-runner
-description: Discovers a repo's verification command and returns it with the evidence it came from. Never executes it. Use in fuza-forge Phase 2 before the orchestrator runs the local gate.
+description: Discovers a repo's verification command and returns it with the evidence it came from. Never executes it. Use in the forge skill's Phase 2 before the orchestrator runs the local gate.
 tools: [Read, Grep, Glob]
 model: haiku
 effort: low

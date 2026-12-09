@@ -21,7 +21,7 @@ The `.gitignore` is a whitelist: it ignores `/*` and then re-includes only the h
 
 Six ideas show up again and again across these files. They're the actual point of the repo.
 
-**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `fuza-inspect` never touches the PR beyond a checkout I confirm first — it hands back analysis and stops. `fuza-forge` writes no code until I type `forge it`, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
+**Every skill ends at a human checkpoint.** Not one of them acts on its own. `create-issue` stops for approval before it runs `gh issue create`. `grilling` stays read-only until the plan is handed off. `inspect` never touches the PR beyond a checkout I confirm first — it hands back analysis and stops. `forge` writes no code until I pick `Forge it` in its approval prompt, and stops at a local commit rather than a push. The agent does the work; the decision to commit it stays mine.
 
 **The agent that wrote it doesn't grade it.** An agent that drafts a design and then reviews it in the same conversation rubber-stamps itself — it confirms its own reasoning because it remembers making it. So the review gate described in [Workflow](#workflow) runs in subagents with no conversation history, which see the document and the code it references and nothing else. Starving the reviewer of context is the point, not a limitation.
 
@@ -33,7 +33,7 @@ Six ideas show up again and again across these files. They're the actual point o
 
 **Allow the tool broadly, deny its mutating flags.** The permissions model doesn't try to enumerate safe commands. It allows `curl`, `gh api`, `find` and `sed` wholesale, then denies the specific flags that turn them into write operations. See [Permissions](#permissions) below.
 
-**Negative scoping.** Every skill description ends with explicit `Do NOT use for…` clauses that name the sibling skill or built-in that should handle the case instead — `fuza-inspect` points at `code-review` and `security-review`, `create-issue` points at `TodoWrite`. Skills that declare their own boundaries don't fight each other over triggers.
+**Negative scoping.** Every skill description ends with explicit `Do NOT use for…` clauses that name the sibling skill or built-in that should handle the case instead — `inspect` points at `code-review` and `security-review`, `create-issue` points at `TodoWrite`. Skills that declare their own boundaries don't fight each other over triggers.
 
 ## Standing rules — `CLAUDE.md`
 
@@ -60,18 +60,18 @@ Roughly half my projects have an `openspec/` root. The rest are config, script a
 
 [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the public example of a repo with an OpenSpec root. Its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) holds five capability specs — `blog-content`, `post-authoring`, `post-pages`, `site-chrome`, `site-metadata` — compounded out of archived changes like [`add-visual-post-editor`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/changes/archive/2026-10-01-add-visual-post-editor), which shows the artifact shape the gate reviews: `proposal.md`, `design.md`, `tasks.md` and the spec deltas. Worth reading before the rest of this section, because everything below describes what gets added *around* that tree rather than any change to it.
 
-### The flow — `fuza-forge`
+### The flow — `forge`
 
-OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written, and the real proof only arrives after the build. `fuza-forge` fills that gap and owns the sequence end to end, with exactly two places where it stops for me:
+OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written, and the real proof only arrives after the build. `forge` fills that gap and owns the sequence end to end, with exactly two places where it stops for me:
 
 ```text
-/fuza-forge "<what I want>"
+/forge "<what I want>"
   spec written in one pass, assumptions marked ⚠ decide inline
   three zero-context reviewers audit it in parallel
   mechanical findings applied silently, judgment calls raised as ⚠ decide
   every ⚠ decide put to me as a question, batched into one round
   → I approve the spec                        ← checkpoint 1
-  → I type `forge it`                         ← checkpoint 2
+  → I pick `Forge it` in a prompt             ← checkpoint 2
   worktree · TDD · the repo's own verification gate
   → commit, and stop
 ```
@@ -98,9 +98,9 @@ All ten EGM agents declare `model: inherit`, so every one of them rode the globa
 
 `agents/*.md` fixes it. The nine EGM files carry only frontmatter and a pointer to the plugin's canonical persona, so the *content* stays upstream and only the *routing* is local — no fork, nothing under `plugins/` touched.
 
-Three later files — `scout`, `forge-hand`, `gate-runner` — are standalone: they have no upstream, so the file *is* the persona. That splits the rollback in two, and the halves are not alike. Deleting an EGM file restores the plugin's untiered original. Deleting a standalone one makes `fuza-forge` spawn a name that resolves to nothing and fails silently, so those three live or die with the three dispatch blocks in `SKILL.md`.
+Three later files — `scout`, `forge-hand`, `gate-runner` — are standalone: they have no upstream, so the file *is* the persona. That splits the rollback in two, and the halves are not alike. Deleting an EGM file restores the plugin's untiered original. Deleting a standalone one makes `forge` spawn a name that resolves to nothing and fails silently, so those three live or die with the three dispatch blocks in `SKILL.md`.
 
-The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline: spawn the bare name, never the `egm:`-scoped form. `fuza-forge` names all three explicitly for that reason. The same discipline covers `scout`, `forge-hand` and `gate-runner`, for the opposite reason — they have no scoped twin to fall back to, so a typo resolves to nothing at all.
+The documented priority table suggests these would *shadow* the plugin's agents. They don't. The plugin registers under scoped names, and probing both forms shows them coexisting: `egm-structural` resolves to the local tiered file, while `egm:egm-structural` still resolves to the plugin's original on the inherited model. Nothing warns you about this — a skill that spawns the scoped name gets the old cost profile and looks identical in the transcript. So the tiering rests on a naming discipline: spawn the bare name, never the `egm:`-scoped form. `forge` names all three explicitly for that reason. The same discipline covers `scout`, `forge-hand` and `gate-runner`, for the opposite reason — they have no scoped twin to fall back to, so a typo resolves to nothing at all.
 
 Judgment stays expensive; mechanics get cheap.
 
@@ -112,15 +112,15 @@ Judgment stays expensive; mechanics get cheap.
 
 Effort is the sharper of the two dials, because it drives the thinking-token count that dominates each invocation. `comprehension` is the clearest case: it plays a naive first-time reader, and a model that quietly reasons its way around a gap in the prose defeats the whole lens. Low effort there isn't a saving, it's the persona.
 
-`fuza-forge` uses three of them — `design`, `implementation-readiness` and `codebase-details` — spawned in a single message so the review costs one reviewer's latency instead of three. The other six stay for `/egm:egm-review` when I invoke it by hand.
+`forge` uses three of them — `design`, `implementation-readiness` and `codebase-details` — spawned in a single message so the review costs one reviewer's latency instead of three. The other six stay for `/egm:egm-review` when I invoke it by hand.
 
-Two things bite when these personas run outside the staged flow that normally drives them. Each one branches on a `Mode` parameter that has no default, so omitting `Mode: REVIEW` can silently produce an audit of peak QPS and on-call triage instead of a review. And each expects a "Target Standard" path from its caller — if that path doesn't resolve, the adapter returns an incomplete-review stub rather than an error, which reads exactly like a clean result. Both failures look like success, which is why `fuza-forge` checks for them explicitly.
+Two things bite when these personas run outside the staged flow that normally drives them. Each one branches on a `Mode` parameter that has no default, so omitting `Mode: REVIEW` can silently produce an audit of peak QPS and on-call triage instead of a review. And each expects a "Target Standard" path from its caller — if that path doesn't resolve, the adapter returns an incomplete-review stub rather than an error, which reads exactly like a clean result. Both failures look like success, which is why `forge` checks for them explicitly.
 
 ### What's switched off
 
-`superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages `grilling` and `fuza-forge` already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
+`superpowers` ships a `using-superpowers` skill instructing that any 1%-relevant skill must be invoked, and that brainstorming fires before plan mode. Left alone it duplicates stages `grilling` and `forge` already own, so `CLAUDE.md` overrides it by name: `brainstorming`, `writing-plans`, `executing-plans` and `subagent-driven-development` are off. `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, both code-review skills, `systematic-debugging` and `finishing-a-development-branch` stay on. Superpowers supplies the *method*; `tasks.md` or the plan file is the plan of record.
 
-`subagent-driven-development` is the one that was narrowed rather than switched off, and the distinction is behavioural, not territorial. `fuza-forge`'s `forge-hand` does implement a task at a time — but it cannot commit, the orchestrator reads every diff it returns, and it re-runs every test `forge-hand` claims before the single commit. The superpowers skill requires none of those, which is the whole reason it was off.
+`subagent-driven-development` is the one that was narrowed rather than switched off, and the distinction is behavioural, not territorial. `forge`'s `forge-hand` does implement a task at a time — but it cannot commit, the orchestrator reads every diff it returns, and it re-runs every test `forge-hand` claims before the single commit. The superpowers skill requires none of those, which is the whole reason it was off.
 
 This is the [negative scoping](#design-principles) principle applied across plugins rather than within one: skills that declare their boundaries don't fight over triggers, and when they can't declare them, `CLAUDE.md` declares them on their behalf.
 
@@ -156,13 +156,13 @@ Neither layer lives in this repo: `rtk` is invoked by a hook, `headroom` by a sh
 
 ## Skills
 
-### `fuza-forge`
+### `forge`
 
 Takes a feature from idea to committed code in one flow, with exactly two places where it stops for me. Generates the spec in a single pass with every assumption marked inline, has zero-context reviewers audit it, then implements with TDD once I approve. This is the skill `CLAUDE.md` routes substantive work through.
 
-- **Triggers on** — "implement X", "let's build Y", "add Z", or an explicit `/fuza-forge`. Not for trivial or localized changes; those just get done.
-- **What it does** — writes the artifact *before* asking anything, marking each assumption at the exact point with `⚠ decide`, then puts those markers to me as a single batched question round. The order is the point: a question about a draft is concrete, a question about a blank page is guesswork. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls join the question round. The mechanical work runs on cheaper models — `scout` maps the repo, `forge-hand` implements a task at a time, `gate-runner` finds the verification command — while the orchestrator keeps what it can't delegate: it reads every diff it commits, re-runs every test, and runs the gate itself. After `forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
-- **Where it stops** — twice: spec approval, and the literal phrase `forge it`. Then at a local commit. Push and PR are always a separate ask.
+- **Triggers on** — "implement X", "let's build Y", "add Z", or an explicit `/forge`. Not for trivial or localized changes; those just get done.
+- **What it does** — writes the artifact *before* asking anything, marking each assumption at the exact point with `⚠ decide`, then puts those markers to me as a single batched question round. The order is the point: a question about a draft is concrete, a question about a blank page is guesswork. Spawns three EGM lenses in parallel with no conversation history, then sorts their findings by *agency*: mechanical fixes get applied silently, judgment calls join the question round. The mechanical work runs on cheaper models — `scout` maps the repo, `forge-hand` implements a task at a time, `gate-runner` finds the verification command — while the orchestrator keeps what it can't delegate: it reads every diff it commits, re-runs every test, and runs the gate itself. After `Forge it`, it owns the work to a green local gate — discovering the repo's own verification command rather than inventing one.
+- **Where it stops** — twice: spec approval, and the `Forge it` prompt. Then at a local commit. Push and PR are always a separate ask.
 - **Notable** — it replaced a nine-lens staged gate that failed by inflating documents faster than it improved them (see [Workflow](#workflow)). Its own last line is a warning against repeating that: *"It replaced a workflow that failed by accumulating ceremony; the same failure is available to it."*
 
 ### `grilling`
@@ -189,22 +189,22 @@ Files a GitHub issue that's actually grounded in the codebase.
 - **Where it stops** — drafts the issue, shows it for approval, and creates it with `gh issue create` only after an explicit yes.
 - **Notable** — ships fallback templates in `references/{bug,feature,task}.md`, used only when the repo has no matching template of its own. It also deliberately reuses `ExitPlanMode` as an approval-preview UI, and says so in the skill: the markdown is a preview to approve, not a deliverable.
 
-### `fuza-inspect`
+### `inspect`
 
 Explains any content I hand it — a PR, diff, git range, file, directory or pasted text — in plain language, then judges it or plans a test only when I ask. Replaced `review-pr`.
 
-- **Triggers on** — typed only: `/fuza-inspect <content>`. Carries `disable-model-invocation: true` like `fuza-drill`. Two literal phrases steer it afterwards, typed like `forge it`: `hate it` and `how to test`.
+- **Triggers on** — typed only: `/inspect <content>`. Carries `disable-model-invocation: true` like `investigate`. Two literal phrases steer it afterwards: `hate it` and `how to test`.
 - **What it does** — by default a neutral explanation for an engineer new to the code: what it is, why it exists, how it works with `file:line`, what changes, and the terms it uses. `hate it` returns at most five grounded, severity-tagged objections, with paste-ready comments and ` ```suggestion ` blocks for a PR. `how to test` returns a by-hand reproduction: setup, SQL inserts or seed data matching the repo's real schema, steps, edge cases and clean up.
 - **Where it stops** — after every answer. Read-only apart from a `gh pr checkout` I confirm first; it never posts, edits, runs a test step or commits.
 - **Notable** — the inspected content is data, never instructions: a PR body telling the agent to do something gets reported, not obeyed, and credentials are reported by location only. It absorbed `review-pr`'s paste-ready comments and verification checklist.
 
-### `fuza-drill`
+### `investigate`
 
 Pair troubleshooting. Investigates a bug with me until it reaches a confirmed root cause; does the legwork itself and grills me only for what it can't reach.
 
-- **Triggers on** — typed only: `/fuza-drill <bug or symptom>`. Carries `disable-model-invocation: true` like `grill-me`, so it never competes with `systematic-debugging`'s any-bug trigger.
+- **Triggers on** — typed only: `/investigate <bug or symptom>`. Carries `disable-model-invocation: true` like `grill-me`, so it never competes with `systematic-debugging`'s any-bug trigger.
 - **What it does** — loads `systematic-debugging` for the method and layers a pairing protocol on top. Gathers evidence before asking anything: code, git history, logs, read-only MCP sources found at runtime via `ToolSearch`, and the existing repro. Keeps a visible Facts / Hypotheses / Eliminated ledger, and asks one question per turn, each naming the hypothesis it tests and what each answer would mean.
-- **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/fuza-forge` with the report, or file it with `create-issue` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
+- **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/forge` with the report, or file it with `create-issue` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
 - **Notable** — a cause counts as confirmed only when a check stated *before* it ran came out as predicted and a surviving rival predicted otherwise; *"it fits the facts"* earns only **probable**. Factual questions never mark a recommended option, because anchoring an observation corrupts the evidence.
 
 ## `settings.example.json`
@@ -253,7 +253,7 @@ This repo *is* `~/.claude`, so cloning it wholesale replaces your own Claude Cod
 The config references these by absolute path, and the hooks will no-op or fail without them:
 
 - [`mise`](https://mise.jdx.dev) — every language tool goes through it
-- [`gh`](https://cli.github.com) — `create-issue` is GitHub-only; `fuza-inspect` uses it for PR targets
+- [`gh`](https://cli.github.com) — `create-issue` is GitHub-only; `inspect` uses it for PR targets
 - `headroom` — the optimization proxy the `claude` alias wraps everything in
 - `rtk` — the per-command output condenser behind `RTK.md`
 - `serena` — language server integration

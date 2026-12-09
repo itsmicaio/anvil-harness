@@ -1,17 +1,17 @@
 ---
-name: fuza-drill
-description: Pair-troubleshoot a bug or symptom with the user until a root cause is confirmed — gathers every fact it can reach itself (code, git history, logs, read-only MCP sources, the existing repro), asks the user one question at a time only for what it cannot reach, keeps a visible ledger of Facts, Hypotheses and Eliminated, and ends with a root-cause report, not a fix. Typed only (`/fuza-drill <bug or symptom>`). Do NOT use for planning or writing the fix (that's fuza-forge), for an autonomous debug-and-fix pass with no pairing (that's systematic-debugging), for stress-testing a plan (that's grilling), or for filing the bug (that's create-issue).
+name: investigate
+description: Pair-troubleshoot a bug or symptom with the user until a root cause is confirmed — gathers every fact it can reach itself (code, git history, logs, read-only MCP sources, the existing repro), asks the user one question at a time only for what it cannot reach, keeps a visible ledger of Facts, Hypotheses and Eliminated, and ends with a root-cause report, not a fix. Typed only (`/investigate <bug or symptom>`). Do NOT use for planning or writing the fix (that's forge), for an autonomous debug-and-fix pass with no pairing (that's systematic-debugging), for stress-testing a plan (that's grilling), or for filing the bug (that's create-issue).
 disable-model-invocation: true
 ---
 
-# Fuza Drill
+# Investigate
 
 Investigate a problem with the user as a pair until the cause is proven, not just plausible. You do the legwork, ask only what you cannot find out, and say why you are asking. The run ends at a root-cause report and a human checkpoint. You never write the fix.
 
 How this differs from its neighbours:
 - `superpowers:systematic-debugging` is the method this skill loads. It debugs and fixes on its own; this skill pairs with the user and stops at the report.
 - `grilling` stress-tests a plan. This skill interrogates a failure, and its questions are evidence requests, not decisions.
-- `fuza-forge` plans and writes the fix. This skill hands it the report.
+- `forge` plans and writes the fix. This skill hands it the report.
 - `create-issue` files the bug. This skill can feed it the report.
 
 ## Core rules
@@ -153,7 +153,7 @@ Revert all diagnostic edits first, then print the report and stop:
 **Reverted diagnostic edits:** each edit and how it was undone, or "none".
 
 **Next steps**
-- Plan the fix with `/fuza-forge`, using this report as its input.
+- Plan the fix with `/forge`, using this report as its input.
 - If the fix should wait, file it with `create-issue`, handing over the report with secrets and PII redacted.
 ```
 

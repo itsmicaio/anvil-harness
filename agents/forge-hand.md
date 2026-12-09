@@ -1,6 +1,6 @@
 ---
 name: forge-hand
-description: Implements one task from an approved spec, test first. Returns the failing-test output verbatim, then a diff summary. Never commits. Use in fuza-forge Phase 2, one dispatch per task.
+description: Implements one task from an approved spec, test first. Returns the failing-test output verbatim, then a diff summary. Never commits. Use in the forge skill's Phase 2, one dispatch per task.
 tools: [Read, Write, Edit, Grep, Glob, Bash]
 disallowedTools: ["Bash(git commit:*)", "Bash(git push:*)", "Bash(git branch:*)", "Bash(git checkout:*)", "Bash(git reset:*)"]
 model: sonnet
