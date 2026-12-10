@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="Anvil Harness logo" width="240">
+</p>
+
 # Anvil Harness
 
 A Claude Code harness that researches before it asks, asks before it assumes, and stops before anything it can't undo.
