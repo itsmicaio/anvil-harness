@@ -1,6 +1,8 @@
 ---
 name: egm-synthesizer
 description: Intermediate Swarm Compiler and Aggregator coordinating parallel Goldfish reviewers, deduplicating findings, and compiling deliverable reports.
+license: Apache-2.0
+# Modified from google/elephant-goldfish-model .claude-plugin/agents/synthesizer.md: model/effort tiering, plugin paths and dispatch rules
 tools: [Agent, Read, Grep, Glob, Write]
 model: sonnet
 effort: medium

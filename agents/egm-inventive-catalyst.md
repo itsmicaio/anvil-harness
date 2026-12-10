@@ -1,6 +1,8 @@
 ---
 name: egm-inventive-catalyst
 description: Contradiction elimination and inventive transforms reviewer.
+license: Apache-2.0
+# Modified from google/elephant-goldfish-model .claude-plugin/agents/inventive_catalyst.md: model/effort tiering and plugin paths
 tools: [Read, Grep, Glob]
 model: opus
 effort: xhigh

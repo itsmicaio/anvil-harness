@@ -1,6 +1,8 @@
 ---
 name: egm-comprehension
 description: Naive reader and comprehension reviewer.
+license: Apache-2.0
+# Modified from google/elephant-goldfish-model .claude-plugin/agents/comprehension.md: model/effort tiering and plugin paths
 tools: [Read, Grep, Glob]
 model: sonnet
 effort: low

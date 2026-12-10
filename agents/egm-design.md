@@ -1,6 +1,8 @@
 ---
 name: egm-design
 description: Architecture and design critic.
+license: Apache-2.0
+# Modified from google/elephant-goldfish-model .claude-plugin/agents/design_critic.md: model/effort tiering and plugin paths
 tools: [Read, Grep, Glob]
 model: opus
 effort: high

@@ -1,6 +1,8 @@
 ---
 name: egm-implementation-readiness
 description: Implementation readiness reviewer.
+license: Apache-2.0
+# Modified from google/elephant-goldfish-model .claude-plugin/agents/implementation_readiness.md: model/effort tiering and plugin paths
 tools: [Read, Grep, Glob]
 model: opus
 effort: medium

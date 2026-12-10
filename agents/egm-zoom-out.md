@@ -1,6 +1,8 @@
 ---
 name: egm-zoom-out
 description: Simplicity and scope reviewer.
+license: Apache-2.0
+# Modified from google/elephant-goldfish-model .claude-plugin/agents/zoom_out.md: model/effort tiering and plugin paths
 tools: [Read, Grep, Glob]
 model: opus
 effort: medium

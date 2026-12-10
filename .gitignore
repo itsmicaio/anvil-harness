@@ -5,6 +5,8 @@
 !/.gitignore
 !/agents
 !/CLAUDE.md
+!/LICENSE
+!/LICENSES
 !/README.md
 !/RTK.md
 !/settings.example.json
