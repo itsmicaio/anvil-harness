@@ -49,7 +49,7 @@ Roughly half my projects have an `openspec/` root. The rest are config, script a
 
 OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written, and the real proof only arrives after the build. `forge` fills that gap and owns the sequence end to end, with exactly two places where it stops for me:
 
-Both checkpoints are drawn in the README's [command flow and `forge` sequence diagrams](../README.md#inside-forge).
+Both checkpoints are drawn in the [command flow](../README.md#command-flow) and [`forge` sequence](how-it-works.md#inside-forge) diagrams.
 
 Push and PR are never automatic: they take a separate ask, or the `Forge it and push` pick at checkpoint 2. In an OpenSpec repo, `/opsx:propose`'s planning boundary falls on the same line as checkpoint 1, so the two agree rather than fight.
 
@@ -219,4 +219,4 @@ That setting is for the main loop. Subagents used to inherit it too; [the roster
 
 ### Everything else
 
-`attribution: { commit: "", pr: "" }` suppresses the Claude co-author footer, which pairs with the Conventional Commits rule in `CLAUDE.md`. Plus `enabledPlugins`, which lists only `superpowers` from the official marketplace; `egm`, the other half of [Workflow](#workflow) above, is installed separately — see [Requirements](../README.md#requirements). Also `tui: fullscreen` and `theme: dark-daltonized`.
+`attribution: { commit: "", pr: "" }` suppresses the Claude co-author footer, which pairs with the Conventional Commits rule in `CLAUDE.md`. Plus `enabledPlugins`, which lists only `superpowers` from the official marketplace; `egm`, the other half of [Workflow](#workflow) above, is installed separately — see [Requirements](getting-started.md#requirements). Also `tui: fullscreen` and `theme: dark-daltonized`.

@@ -1,0 +1,147 @@
+# Usage
+
+How to drive the harness day to day: which command fits which job, what to type, and what each one asks of you before it acts. Where this page and a `skills/*/SKILL.md` disagree, the skill wins. Back to the [README](../README.md).
+
+## Typical flows
+
+The [command flow](../README.md#command-flow) diagram shows how the commands hand work to each other. Four paths cover most days.
+
+### Build something
+
+Describe the change, or type it as a command:
+
+```text
+/forge add a dark-mode toggle to the settings page
+```
+
+`forge` drafts a spec, has it reviewed, asks you about the assumptions it made, and waits for `Forge it` before writing code. If the design is still a set of open questions, run `grilling` first; its decisions carry into `forge` and are not asked again.
+
+### Park it as an issue
+
+When the work should wait, or someone else will build it:
+
+```text
+/refine users can't reset their password from the mobile app
+```
+
+`refine` files a GitHub issue after you pick `File it`. Later, `/forge #57` starts from that issue without redoing the discovery. `File it and forge` does both in one go.
+
+### Debug a bug
+
+```text
+/investigate checkout returns 500 after the payment webhook retries
+```
+
+`investigate` gathers evidence and asks you only what it can't reach, until a root cause is confirmed. It ends with a report and a fix direction, never code. Hand the report to `/forge` to fix it now, or to `/refine` to park it.
+
+### Understand a PR or a diff
+
+```text
+/inspect #128
+```
+
+`inspect` explains what the change does and why, in plain language. Then type `hate it` for the strongest case against it, or `how to test` for a by-hand test plan.
+
+## Commands
+
+| Command | Invocation | What it does | Where it stops |
+|---|---|---|---|
+| `/forge` | Model-invocable | Idea to committed code in one flow: spec in one pass, zero-context review, TDD. [SKILL.md](../skills/forge/SKILL.md), [design notes](design-notes.md#forge) | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR |
+| `/grilling` | Model-invocable | Stress-tests a plan or decision, one open decision at a time, before anything is built. [SKILL.md](../skills/grilling/SKILL.md), [design notes](design-notes.md#grilling) | Hands agreed decisions to plan mode; changes nothing until the plan is approved |
+| `/grill-me` | Typed only | Wrapper that loads `grilling` and runs its process. [SKILL.md](../skills/grill-me/SKILL.md), [design notes](design-notes.md#grill-me) | Same as `grilling`: decisions go to plan mode, nothing changes until approved |
+| `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge` |
+| `/inspect` | Typed only | Explains a PR, diff, file or pasted text; judges it or plans a test only on request. [SKILL.md](../skills/inspect/SKILL.md), [design notes](design-notes.md#inspect) | After every answer; read-only |
+| `/investigate` | Typed only | Pair troubleshooting that gathers evidence until a root cause is confirmed. [SKILL.md](../skills/investigate/SKILL.md), [design notes](design-notes.md#investigate) | A root-cause report with a fix direction, no code |
+| `/egm:egm-review` | Typed only, from the egm plugin | Deliberate staged review of a design document through EGM's lenses, outside `forge`'s single pass | At each stage checkpoint; writes its reports to the working directory and edits the document only when you approve fixes |
+| `/opsx:*` | From OpenSpec, per project | Spec-driven change commands; `forge` drives `/opsx:propose` and `/opsx:apply` in repos that have an `openspec/` root | Owned by OpenSpec; inside `forge`, `/opsx:propose`'s planning boundary coincides with checkpoint 1 |
+
+Model-invocable commands also fire from plain requests such as "let's build X" or "open an issue for Y". Typed-only commands run only when you type them.
+
+### `/forge`
+
+```text
+/forge <idea>
+/forge #42
+/forge https://github.com/<owner>/<repo>/issues/42
+```
+
+An issue can be given as `#n`, a URL or `owner/repo#n`. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. The spec goes to `openspec/changes/<id>/` when the repo has an `openspec/` root, and to `~/.claude/plans/<name>.md` otherwise. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
+
+It stops at spec approval, then at the `Forge it` prompt, then at a local commit. See [At a checkpoint](#at-a-checkpoint).
+
+### `grilling`
+
+Ask in plain words: "grill me on this plan", "stress-test this", "poke holes in it", "what am I missing". It also starts on its own before consequential, hard-to-reverse work. It names the riskiest assumption first, then asks one decision at a time, each with a recommended answer. It changes nothing; the agreed decisions go to plan mode.
+
+### `/grill-me`
+
+```text
+/grill-me
+```
+
+The typed entry point for `grilling`, for when a plan is on the table and you want it stress-tested. It behaves exactly like `grilling`.
+
+### `/refine`
+
+```text
+/refine <idea or problem>
+/refine #57
+```
+
+With an existing issue, it rewrites the body in place and keeps the original in a `<details>` block. It stops at a `File it` / `File it and forge` / `Not yet` prompt and touches GitHub only after you pick one of the first two. After `File it` it prints `Next: /forge <url>`.
+
+### `/inspect`
+
+```text
+/inspect #128
+/inspect <PR URL, git range, file, directory or pasted text>
+/inspect
+```
+
+With no argument, it inspects the current branch. After the explanation, a message that is exactly `hate it` or `how to test` runs that mode on the same target:
+
+- `hate it` returns at most five grounded objections, with paste-ready PR comments.
+- `how to test` returns a by-hand reproduction: setup, seed data, steps and clean up.
+
+It is read-only apart from a `gh pr checkout` you confirm first.
+
+### `/investigate`
+
+```text
+/investigate <bug or symptom>
+```
+
+With no argument, it asks what the problem is. It keeps a visible Facts / Hypotheses / Eliminated ledger and asks one question per turn. It ends at a root-cause report with no code, and any diagnostic edit needs your consent first.
+
+### `/egm:egm-review`
+
+```text
+/egm:egm-review <design document>
+```
+
+From the egm plugin, not this repo. Use it when you deliberately want a document hammered through EGM's full staged review, which is heavier than `forge`'s single pass.
+
+### `/opsx:*`
+
+```text
+/opsx:propose
+/opsx:apply
+```
+
+From [OpenSpec](https://github.com/Fission-AI/OpenSpec), in repos that pin it. You rarely type these yourself: in a repo with an `openspec/` root, `forge` drives `/opsx:propose` for the spec and `/opsx:apply` for the tasks.
+
+## At a checkpoint
+
+Every command that acts stops first and asks through a prompt, not through prose.
+
+- **`⚠ decide` questions.** `forge` and `refine` write the draft first and mark each assumption with `⚠ decide`. Then they ask about those markers in one batched round, each with the recommended option first. Answer the questions; you never edit the file. Pick "Other" to give your own answer.
+- **The `Forge it` prompt.** The options are `Forge it`, `Forge it and push` and `Not yet`, and none is marked recommended. Typing "yes" doesn't count; it asks the prompt again. `Not yet` ends the turn and keeps the spec.
+- **After `Forge it`.** `forge` runs to a green local gate without asking again. It stops only for a gate failure the spec doesn't resolve, a hard blocker such as missing credentials or an irreversible action, or scope the spec never described. It ends at a local commit. Push and PR happen only with `Forge it and push` or a separate request.
+
+## Reading condensed output
+
+Two layers keep sessions affordable, and both can be undone. See [Context economy](how-it-works.md#context-economy).
+
+- **`rtk`** condenses each Bash command's output. Treat it as the complete result. When a result is unusable (empty when output was expected, contradicting its exit code, or garbled), re-run it as `rtk bypass <cmd>`.
+- **`headroom`** compresses context in flight and marks each compressed span with a hash. The `headroom_retrieve` MCP tool returns the original.
+- **The 1M window.** Run `/context` in a fresh session to confirm it. If the model setting stops being honoured, the window drops to 200k without warning.
