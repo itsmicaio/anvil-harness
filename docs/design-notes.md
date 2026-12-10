@@ -49,7 +49,7 @@ Roughly half my projects have an `openspec/` root. The rest are config, script a
 
 OpenSpec covers explore → propose → apply → validate → archive, but nothing in it reviews a design *before* the code is written, and the real proof only arrives after the build. `forge` fills that gap and owns the sequence end to end, with exactly two places where it stops for me:
 
-Both checkpoints are drawn in the [command flow](../README.md#command-flow) and [`forge` sequence](how-it-works.md#inside-forge) diagrams.
+Both checkpoints are drawn in the [command flow](usage.md#typical-flows) and [`forge` sequence](how-it-works.md#inside-forge) diagrams.
 
 Push and PR are never automatic: they take a separate ask, or the `Forge it and push` pick at checkpoint 2. In an OpenSpec repo, `/opsx:propose`'s planning boundary falls on the same line as checkpoint 1, so the two agree rather than fight.
 
