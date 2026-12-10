@@ -22,7 +22,7 @@ I wanted an agent that behaves like a careful colleague: it looks facts up, asks
 ## Requirements
 
 - Claude Code 2.1.271 or later, needed for the `omitClaudeMd` support EGM's isolation relies on
-- [mise](https://mise.jdx.dev)
+- [mise](https://mise.jdx.dev), because `CLAUDE.md` and the agents run every language tool through `mise exec`, and the statusline meter runs through it too
 - [gh](https://cli.github.com)
 - [rtk](https://github.com/rtk-ai/rtk)
 - [headroom](https://github.com/headroomlabs-ai/headroom)
@@ -30,6 +30,7 @@ I wanted an agent that behaves like a careful colleague: it looks facts up, asks
 - The [superpowers](https://github.com/obra/superpowers) plugin from the official marketplace, enabled in `settings.example.json`
 - The [egm](https://github.com/google/elephant-goldfish-model) plugin, which `settings.example.json` does not enable: `claude plugin marketplace add google/elephant-goldfish-model` then `claude plugin install egm@egm`
 - Optional: [OpenSpec](https://github.com/Fission-AI/OpenSpec), per project, pinned with mise
+- Optional: [Orca](https://github.com/stablyai/orca), an agentic development environment (ADE) for running Claude Code sessions side by side; see [Orca](#orca)
 
 Step-by-step setup will live in `docs/installation.md` (coming soon).
 
@@ -54,6 +55,7 @@ flowchart LR
   cc --> hser["serena-hooks<br/>SessionStart / SessionEnd<br/>PreToolUse mcp__serena__*"]
   cc --> sl["statusline.sh"]
   sl --> slp["statusline-context.py"]
+  sl -.-> orca["Orca pane, optional ADE"]
   cc --> mser["MCP: serena"]
   cc --> mhead["MCP: headroom"]
   cc --> mctx["MCP: context7"]
@@ -214,6 +216,10 @@ Adapted from [mattpocock/skills](https://github.com/mattpocock/skills). `/grill-
 
 [superpowers](https://github.com/obra/superpowers) supplies the method. On: `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `systematic-debugging`, `finishing-a-development-branch`. Off: `brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`, which is narrowed rather than just disabled. See [what's switched off](docs/design-notes.md#whats-switched-off).
 
+### Orca
+
+Optional. [Orca](https://github.com/stablyai/orca) is an agentic development environment that runs a fleet of agent sessions, Claude Code among them. Nothing here needs it: when it is installed, `statusline.sh` also forwards each status-line payload to Orca's hook so its pane can show the session, and without it that step is skipped.
+
 ## What's in here
 
 The `.gitignore` is a whitelist: it ignores everything and re-includes only the hand-authored, portable config, so runtime state such as sessions, caches and plugin stores stays out.
@@ -230,7 +236,7 @@ The `.gitignore` is a whitelist: it ignores everything and re-includes only the 
 | `RTK.md` | Contract for reading condensed command output; imported by `CLAUDE.md` |
 | `settings.example.json` | Permissions, hooks, model and UI preferences |
 | `skills/` | The workflow skills listed under Commands |
-| `statusline.sh` | Statusline entry point; also forwards to Orca's statusline hook when installed |
+| `statusline.sh` | Statusline entry point; also forwards to [Orca](#orca)'s statusline hook when installed |
 | `statusline-context.py` | Context-size meter that turns yellow at 150k and red at 200k tokens, well short of the 1M window |
 
 Deliberately not in this repo:
