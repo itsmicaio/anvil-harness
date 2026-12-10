@@ -4,7 +4,33 @@ How to drive the harness day to day: which command fits which job, what to type,
 
 ## Typical flows
 
-The [command flow](../README.md#command-flow) diagram shows how the commands hand work to each other. Four paths cover most days.
+The diagram below shows how the commands hand work to each other.
+
+```mermaid
+flowchart TD
+  grill["grilling or /grill-me"] --> dec["decisions handed to plan mode"]
+  dec --> forge["/forge"]
+  refine["/refine"] --> stop1["human stop: File it"]
+  stop1 --> issue["GitHub issue"]
+  issue -->|"/forge #lt;issue#gt;"| forge
+  stop1 -->|"File it and forge"| forge
+  inv["/investigate"] --> rc["root-cause report"]
+  rc -->|"you run /forge"| forge
+  rc -->|"or /refine"| refine
+  insp["/inspect"] --> standalone["standalone, read-only"]
+  forge --> osp{"openspec/ present?"}
+  osp -->|"yes"| specos["spec in openspec/changes"]
+  osp -->|"no"| specplan["spec in a plan file"]
+  specos --> chk1["★ checkpoint 1: approve spec"]
+  specplan --> chk1
+  chk1 --> chk2["★ checkpoint 2"]
+  chk2 -->|"Forge it"| work["worktree, TDD, local gate"]
+  chk2 -->|"Forge it and push"| work
+  work --> cmt["local commit"]
+  cmt -.->|"only after Forge it and push"| push["push + PR"]
+```
+
+Four paths cover most days.
 
 ### Build something
 
