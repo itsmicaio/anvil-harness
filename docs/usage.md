@@ -8,7 +8,7 @@ The diagram below shows how the commands hand work to each other.
 
 ```mermaid
 flowchart TD
-  grill["grilling or /grill-me"] --> dec["decisions handed to plan mode"]
+  grill["grilling"] --> dec["decisions handed to plan mode"]
   dec --> forge["/forge"]
   refine["/refine"] --> stop1["human stop: File it"]
   stop1 --> issue["GitHub issue"]
@@ -41,7 +41,7 @@ Describe the change, or type it as a command:
 /forge add a dark-mode toggle to the settings page
 ```
 
-`forge` drafts a spec, has it reviewed, asks you about the assumptions it made, and waits for `Forge it` before writing code. If the design is still a set of open questions, run `grilling` first; its decisions carry into `forge` and are not asked again.
+`forge` drafts a spec, has it reviewed, asks you about the assumptions it made, and waits for `Forge it` before writing code. If the design is still a set of open questions, ask to be grilled first ("grill me on this design"); its decisions carry into `forge` and are not asked again.
 
 ### Park it as an issue
 
@@ -74,8 +74,6 @@ When the work should wait, or someone else will build it:
 | Command | Invocation | What it does | Where it stops |
 |---|---|---|---|
 | `/forge` | Model-invocable | Idea to committed code in one flow: spec in one pass, zero-context review, TDD. [SKILL.md](../skills/forge/SKILL.md), [design notes](design-notes.md#forge) | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR |
-| `/grilling` | Model-invocable | Stress-tests a plan or decision, one open decision at a time, before anything is built. [SKILL.md](../skills/grilling/SKILL.md), [design notes](design-notes.md#grilling) | Hands agreed decisions to plan mode; changes nothing until the plan is approved |
-| `/grill-me` | Typed only | Wrapper that loads `grilling` and runs its process. [SKILL.md](../skills/grill-me/SKILL.md), [design notes](design-notes.md#grill-me) | Same as `grilling`: decisions go to plan mode, nothing changes until approved |
 | `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 | `/inspect` | Typed only | Explains a PR, diff, file or pasted text; judges it or plans a test only on request. [SKILL.md](../skills/inspect/SKILL.md), [design notes](design-notes.md#inspect) | After every answer; read-only |
 | `/investigate` | Typed only | Pair troubleshooting that gathers evidence until a root cause is confirmed. [SKILL.md](../skills/investigate/SKILL.md), [design notes](design-notes.md#investigate) | A root-cause report with a fix direction, no code |
@@ -99,15 +97,7 @@ It stops at spec approval, then at the `Forge it` prompt, then at a local commit
 
 ### `grilling`
 
-Ask in plain words: "grill me on this plan", "stress-test this", "poke holes in it", "what am I missing". It also starts on its own before consequential, hard-to-reverse work. It names the riskiest assumption first, then asks one decision at a time, each with a recommended answer. It changes nothing; the agreed decisions go to plan mode.
-
-### `/grill-me`
-
-```text
-/grill-me
-```
-
-The typed entry point for `grilling`, for when a plan is on the table and you want it stress-tested. It behaves exactly like `grilling`.
+Ask in plain words: "grill me on this plan", "stress-test this", "poke holes in it", "what am I missing". It also starts on its own before consequential, hard-to-reverse work. It names the riskiest assumption first, then asks one decision at a time, each with a recommended answer. It changes nothing; the agreed decisions go to plan mode. It has no slash command.
 
 ### `/refine`
 
