@@ -33,7 +33,7 @@ Loaded into every session, in every project.
 | **GitHub** — prefer `gh` for PRs and restricted-file reads | |
 | **Shell commands** — flat, explicit, one command per line; no `for` loops, no `$(...)`, no variable assignments, even when more verbose | Readability, but mainly auto-approval: flat commands match the allowlist patterns below and run without prompting. A compound command doesn't |
 | **Working style** — ask before assuming; route consequential or hard-to-reverse work through `grilling` before building or planning; skip it for small reversible tasks | |
-| **Workflow** — one flow, two destinations, two human checkpoints; no tiers and no preset to pick | The section that keeps three opinionated tools from fighting. See [Workflow](#workflow) below |
+| **Workflow** — route substantive work through `forge`, and grilled work back to it; judge risk by what acting on a change does; never create an `openspec/` root; worktrees inside the repo; superpowers skills that compete with `grilling` and `forge` switched off; never edit `plugins/` | The section that keeps three opinionated tools from fighting. The flow's own rules live in `forge`. See [Workflow](#workflow) below |
 
 ## Workflow
 
