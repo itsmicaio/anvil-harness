@@ -94,6 +94,9 @@
     "command": "/bin/sh \"$HOME/.claude/statusline.sh\"",
     "padding": 0
   },
+  "env": {
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+  },
   "model": "claude-opus-5-5[1m]",
   "effortLevel": "xhigh",
   "modelSettings": {

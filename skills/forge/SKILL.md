@@ -15,6 +15,13 @@ These hold for the entire run:
 - **Two checkpoints, no more.** Approving the spec, and the forge prompt in step 8. The
   question round in step 7 is part of the first one, not a third — it happens once, against a
   spec that already exists.
+- **Mark each stage change.** Print the marker alone on the first line of its own message,
+  before any tool call in that message, and only when the stage changes. Phase 1:
+  `▸ forge · Phase 1 · <n> <name>`, with names `locate`, `explore`, `generate`, `review`,
+  `classify`, `print`, `questions`, `stop` (e.g. `▸ forge · Phase 1 · 4 review`). Phase 2:
+  `▸ forge · Phase 2 · isolate`, `▸ forge · Phase 2 · task N/M` (N is the task about to start,
+  M the total), `▸ forge · Phase 2 · gate`, `▸ forge · Phase 2 · commit`. `▸ forge · done`
+  after the commit, after `Not yet`, or on any Phase 2 stop condition.
 - **Generate first, then ask.** Never interview before the artifact exists. Write the spec,
   mark what you assumed, and *then* put those assumptions to the user as questions. The order
   is the whole point: questions about a draft are concrete and cheap to answer, questions about
@@ -241,7 +248,10 @@ worktree would not carry them. Commit that prior work separately first, then sta
 ### 2. Implement
 
 Drive the repo's apply loop where one exists (`/opsx:apply` walks `tasks.md` and flips
-`- [ ]` → `- [x]`); without OpenSpec, the spec's Steps are the task list. Delegate each task
+`- [ ]` → `- [x]`); without OpenSpec, the spec's Steps are the task list. When `TaskCreate` is
+available, create one task per Step (per `tasks.md` item in an OpenSpec repo) before
+delegating; set a task `in_progress` when delegated and `completed` only after your own re-run
+of its test passes. When the Task tools are absent, skip this silently. Delegate each task
 to `forge-hand` (sonnet), handing it the absolute working directory, the spec, the task, and
 the running `file:line` list of what earlier tasks created — without that last item, task 5
 rewrites the helper task 3 added.

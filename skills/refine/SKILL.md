@@ -37,6 +37,8 @@ Read-only, with three exceptions: the draft file, `gh issue create`, and `gh iss
 
 ## Stages
 
+Print the marker alone on the first line of its own message, before any tool call in that message, and only when the stage changes: `▸ refine · <letter> <name>`, with names A frame, B gather, C draft, D questions, E approve, F file (e.g. `▸ refine · C draft`). `▸ refine · done` after `File it`, after `Not yet`, or on a `gh` error. A forge handoff prints no done marker, because forge's first marker replaces it.
+
 ### A. Frame
 
 Detect the repo from the git remote, never from filesystem paths:

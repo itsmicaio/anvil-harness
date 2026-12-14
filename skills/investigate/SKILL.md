@@ -62,6 +62,8 @@ Its compound-shell examples yield to the flat one-command-per-line rule above.
 
 Stages are lettered so they never collide with `systematic-debugging`'s Phase 1–4.
 
+Print the marker alone on the first line of its own message, before any tool call in that message, and only when the stage changes: `▸ investigate` at stage A, and `▸ investigate · done` opening the message with the root-cause report or a stop. No per-stage markers.
+
 ### A. Frame and load the method
 
 Load `superpowers:systematic-debugging` and use it for the method, with the precedence rule above. Restate the argument as:

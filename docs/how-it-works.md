@@ -156,15 +156,15 @@ The `.gitignore` is a whitelist: it ignores everything and re-includes only the 
 | `.gitignore` | The whitelist that keeps runtime state out |
 | `agents/` | The nine EGM routing adapters (tiered model and effort, persona stays upstream) plus `scout`, `forge-hand` and `gate-runner` |
 | `CLAUDE.md` | Standing rules, loaded into every session |
-| `docs/` | Design notes and the getting started, usage and how-it-works guides |
+| `docs/` | Design notes and the getting started, usage and how-it-works guides, plus the [feedback](feedback.md) catalogue |
 | `LICENSE` | MIT license for the repo |
 | `LICENSES/` | Apache-2.0 text for the EGM adapters |
 | `README.md` | The landing page |
 | `RTK.md` | Contract for reading condensed command output; imported by `CLAUDE.md` |
-| `settings.example.json` | Permissions, hooks, model and UI preferences |
+| `settings.example.json` | Permissions, hooks, `env`, model and UI preferences |
 | `skills/` | The workflow skills, documented in [usage](usage.md) |
 | `statusline.sh` | Statusline entry point; also forwards to [Orca](#orca)'s statusline hook when installed |
-| `statusline-context.py` | Context-size meter that turns yellow at 150k and red at 200k tokens, well short of the 1M window |
+| `statusline-context.py` | Context-size meter that turns yellow at 150k and red at 200k tokens, well short of the 1M window; also shows the active skill and stage |
 
 Deliberately not in this repo:
 

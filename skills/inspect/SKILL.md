@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Understand content before judging it. You read what the user hands you, explain it in plain language, and stop. Two literal follow-up phrases, `hate it` and `how to test`, act on the same target. You never post, edit, run or commit anything.
 
+Print the marker alone on the first line of its own message, before any tool call in that message, and only when the stage changes: `▸ inspect` opens the first message of each answer, and `▸ inspect · done` opens the message that delivers it. If those are the same message, print only the done marker. This applies to explain mode and to the `hate it` and `how to test` follow-ups.
+
 How this differs from its neighbours:
 - `code-review` reviews a working diff and can post comments or apply fixes. This skill only hands analysis back.
 - `security-review` is a deep security pass. This skill defers to it in one line.
