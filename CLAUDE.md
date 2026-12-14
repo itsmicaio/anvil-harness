@@ -29,31 +29,14 @@
 - Skip grilling for small, well-specified, cheaply reversible tasks (renames, copy tweaks, localized fixes) — just do them, or ask the single question that actually matters. When unsure which bucket a task is in, ask.
 
 ## Workflow
-
-Substantive work runs through the `forge` skill: it writes the spec, has isolated reviewers audit it, and stops for my approval. Nothing gets implemented until I pick `Forge it` in its approval prompt, and nothing gets pushed until I ask separately.
-
-**Where the artifact lives.** `openspec/` present → `openspec/changes/<id>/`, and the project's `/opsx:*` commands own it. Absent → a plan file at `~/.claude/plans/<name>.md`. Check for the directory; never propose `openspec init`, and never let a command create a root as a side effect.
-
-**Two checkpoints, and no tiers.** Approving the spec, and the `Forge it` prompt. There is no preset to select, no review depth to choose, no tier to sort the task into. *Model* tiering is a different thing and stays — it is invisible, I never pick it, and it adds no checkpoint. If a third mandatory question appears, tell me what forced it rather than asking it.
-
-**Escalate before forging** when the change *itself* is hard to unwind — a migration that rewrites data, a permission grant that takes effect, a billing path, a published contract. Those go through `grilling` first and come back with the decisions already made — that is the Working Style rule above, not a second gate.
-
-**The test is what acting on the change does, not what the diff touches.** A docs-only diff is not automatically low-risk: a document that prescribes an operational change carries that change's blast radius. An `AGENTS.md` is what an agent obeys, and a plan that says "create these three tokens" is a credential change whose diff happens to be markdown — reverting the file does not revoke the token. In `company-rules` especially, the markdown *is* the product.
-
-**Skip the whole thing** for small, well-specified, reversible work. Just do it.
+- Substantive work runs through the `forge` skill. Grilled work comes back to `forge` with its decisions made.
+- Judge risk by what acting on the change does, not what the diff touches — an `AGENTS.md` edit is not a copy tweak.
+- Never propose `openspec init`, and never let a command create an `openspec/` root.
+- Worktrees live inside the repo at `.claude/worktrees/<topic>` (globally gitignored) — never a sibling like `../<repo>-<topic>`.
 
 ### Skill ownership
-
 - **superpowers in play:** `test-driven-development`, `using-git-worktrees`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `systematic-debugging`, `finishing-a-development-branch`.
-- **superpowers out:** `brainstorming` (superseded by `grilling`), and `writing-plans` / `executing-plans` / `subagent-driven-development` — the spec or `tasks.md` is the plan of record. This overrides `using-superpowers`' instruction to invoke any 1%-relevant skill.
-- **The `subagent-driven-development` ban is narrowed, not renamed.** `forge` delegates each task to `forge-hand`, and the difference is behavioural rather than a question of whose skill it is: `forge-hand` cannot commit, the orchestrator reads every diff it returns, and it re-runs every test `forge-hand` claims before the single commit at the end. The superpowers skill requires none of that — it lets a subagent own a task end to end. The day the reading and re-running stop, the ban applies again.
-- EGM skills are `disable-model-invocation: true`. `/egm:egm-review` is mine to type when I deliberately want a document hammered through all nine lenses; it is not part of the normal flow. The reviewer agents in `agents/` are dispatchable normally, and three of them are what `forge` uses.
+- **superpowers out:** `brainstorming` (superseded by `grilling`), `writing-plans`, `executing-plans`, `subagent-driven-development`. This overrides `using-superpowers`' instruction to invoke any 1%-relevant skill.
 - Never edit anything under `plugins/` — it is overwritten on update.
-
-### Conventions
-
-- OpenSpec change ids are kebab-case and map onto branch names: change `add-dark-mode` → branch `feat/add-dark-mode`, one worktree each.
-- Worktrees live inside the repo at `.claude/worktrees/<topic>` (globally gitignored) — never a sibling like `../<repo>-<topic>`. A path outside the repo puts every tool call behind a permission prompt.
-- Review findings are never committed — only the outcomes folded into the spec reach tracked files.
 
 @RTK.md
