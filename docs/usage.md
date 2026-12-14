@@ -14,6 +14,7 @@ flowchart TD
   stop1 --> issue["GitHub issue"]
   issue -->|"/forge #lt;issue#gt;"| forge
   stop1 -->|"File it and forge"| forge
+  stop1 -->|"Forge without filing"| forge
   inv["/investigate"] --> rc["root-cause report"]
   rc -->|"you run /forge"| forge
   rc -->|"or /refine"| refine
@@ -50,7 +51,7 @@ When the work should wait, or someone else will build it:
 /refine users can't reset their password from the mobile app
 ```
 
-`refine` files a GitHub issue after you pick `File it`. Later, `/forge #57` starts from that issue without redoing the discovery. `File it and forge` does both in one go.
+`refine` files a GitHub issue after you pick `File it`. Later, `/forge #57` starts from that issue without redoing the discovery. `File it and forge` does both in one go. `Forge without filing` skips the issue and starts `/forge` on the local draft, keeping your answers.
 
 ### Debug a bug
 
@@ -75,7 +76,7 @@ When the work should wait, or someone else will build it:
 | `/forge` | Model-invocable | Idea to committed code in one flow: spec in one pass, zero-context review, TDD. [SKILL.md](../skills/forge/SKILL.md), [design notes](design-notes.md#forge) | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR |
 | `/grilling` | Model-invocable | Stress-tests a plan or decision, one open decision at a time, before anything is built. [SKILL.md](../skills/grilling/SKILL.md), [design notes](design-notes.md#grilling) | Hands agreed decisions to plan mode; changes nothing until the plan is approved |
 | `/grill-me` | Typed only | Wrapper that loads `grilling` and runs its process. [SKILL.md](../skills/grill-me/SKILL.md), [design notes](design-notes.md#grill-me) | Same as `grilling`: decisions go to plan mode, nothing changes until approved |
-| `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge` |
+| `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 | `/inspect` | Typed only | Explains a PR, diff, file or pasted text; judges it or plans a test only on request. [SKILL.md](../skills/inspect/SKILL.md), [design notes](design-notes.md#inspect) | After every answer; read-only |
 | `/investigate` | Typed only | Pair troubleshooting that gathers evidence until a root cause is confirmed. [SKILL.md](../skills/investigate/SKILL.md), [design notes](design-notes.md#investigate) | A root-cause report with a fix direction, no code |
 | `/egm:egm-review` | Typed only, from the egm plugin | Deliberate staged review of a design document through EGM's lenses, outside `forge`'s single pass | At each stage checkpoint; writes its reports to the working directory and edits the document only when you approve fixes |
@@ -91,7 +92,7 @@ Model-invocable commands also fire from plain requests such as "let's build X" o
 /forge https://github.com/<owner>/<repo>/issues/42
 ```
 
-An issue can be given as `#n`, a URL or `owner/repo#n`. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. The spec goes to `openspec/changes/<id>/` when the repo has an `openspec/` root, and to `~/.claude/plans/<name>.md` otherwise. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
+An issue can be given as `#n`, a URL or `owner/repo#n`, and a `refine` draft path is read the same way. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. The spec goes to `openspec/changes/<id>/` when the repo has an `openspec/` root, and to `~/.claude/plans/<name>.md` otherwise. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
 
 It stops at spec approval, then at the `Forge it` prompt, then at a local commit. See [At a checkpoint](#at-a-checkpoint).
 
@@ -114,7 +115,7 @@ The typed entry point for `grilling`, for when a plan is on the table and you wa
 /refine #57
 ```
 
-With an existing issue, it rewrites the body in place and keeps the original in a `<details>` block. It stops at a `File it` / `File it and forge` / `Not yet` prompt and touches GitHub only after you pick one of the first two. After `File it` it prints `Next: /forge <url>`.
+With an existing issue, it rewrites the body in place and keeps the original in a `<details>` block. It stops at a prompt: `File it` / `File it and forge` / `Forge without filing` / `Not yet` for a new issue, the first, second and last for an existing one. It touches GitHub only after `File it` or `File it and forge`; `Forge without filing` hands the draft path to `/forge` instead. After `File it` it prints `Next: /forge <url>`.
 
 ### `/inspect`
 

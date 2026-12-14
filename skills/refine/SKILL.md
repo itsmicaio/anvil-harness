@@ -5,7 +5,7 @@ description: Runs a discovery session on an idea, problem or thin issue and file
 
 # Refine
 
-Turn a vague idea or a thin issue into a GitHub issue that carries the problem, the decisions already made, the decisions still open, testable acceptance criteria, a pinned `file:line` map, related work and explicit unknowns. The run ends at a filed issue, or at the draft on disk. It never plans or builds the work itself; `File it and forge` hands the filed issue to `forge`.
+Turn a vague idea or a thin issue into a GitHub issue that carries the problem, the decisions already made, the decisions still open, testable acceptance criteria, a pinned `file:line` map, related work and explicit unknowns. The run ends at a filed issue, or at the draft on disk. It never plans or builds the work itself; `File it and forge` hands the filed issue to `forge`, and `Forge without filing` hands it the draft instead.
 
 How this differs from its neighbours:
 - `forge` plans and builds. This skill produces the issue it starts from: `/forge <issue-url>`.
@@ -135,9 +135,11 @@ gh issue list -R <owner>/<repo> --limit 10
 
 5. Reprint the header and the draft, then ask with `AskUserQuestion`: `File "<title>" to <owner/repo> (<visibility>)?`. For an existing issue ask `Replace the body of #<n> in <owner/repo> (<visibility>)?` instead.
 
-The options are `File it`, `File it and forge` and `Not yet`. Mark no option as recommended: this is consent, not a fork. A typed approval does not count; ask again. `Not yet`, or free text, prints the draft path and ends. `File it and forge` consents to filing and to starting `forge` on the result, not to building it: `forge` still stops at its own two checkpoints.
+The options are `File it`, `File it and forge`, `Forge without filing` and `Not yet`; the existing-issue prompt keeps `File it`, `File it and forge` and `Not yet`. Mark no option as recommended: this is consent, not a fork. A typed approval does not count; ask again. `Not yet`, or free text, prints the draft path and ends. `File it and forge` consents to filing and to starting `forge` on the result, not to building it: `forge` still stops at its own two checkpoints. `Forge without filing` consents only to starting `forge` on the draft; nothing reaches GitHub.
 
 ### F. File, then stop or hand off
+
+`Forge without filing` skips the `gh` commands and "Print the URL" and goes straight to the handoff list.
 
 New issue:
 
@@ -156,6 +158,7 @@ Print the URL. Then:
 
 - After `File it`: print `Next: /forge <url>` and stop. Do not invoke `forge`.
 - After `File it and forge`: invoke the `forge` skill with the issue URL as its argument. It reads the issue as its input.
+- After `Forge without filing`: invoke the `forge` skill with the draft's absolute path as its argument.
 - A stop or a `gh` error in this stage cancels the handoff.
 
 ## Notes

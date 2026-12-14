@@ -73,7 +73,7 @@ Four commands cover most days, and each one stops where you decide.
 | `/forge` | Idea to committed code in one flow: spec in one pass, zero-context review, TDD | `/forge add a dark-mode toggle to the settings page` | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR |
 | `/inspect` | Explains a PR, diff, file or pasted text; judges it or plans a test only on request | `/inspect #128` | After every answer; read-only |
 | `/investigate` | Pair troubleshooting that gathers evidence until a root cause is confirmed | `/investigate checkout returns 500 after the payment webhook retries` | A root-cause report with a fix direction, no code |
-| `/refine` | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge` | `/refine users can't reset their password from the mobile app` | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge` |
+| `/refine` | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge` | `/refine users can't reset their password from the mobile app` | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 
 Also on hand: `grilling` (or `/grill-me`) to stress-test a design first, `/egm:egm-review` for a deliberate full review, and OpenSpec's `/opsx:*`. Every command is in [usage](docs/usage.md#commands).
 
