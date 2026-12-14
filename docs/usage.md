@@ -79,6 +79,7 @@ When the work should wait, or someone else will build it:
 | `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 | `/inspect` | Typed only | Explains a PR, diff, file or pasted text; judges it or plans a test only on request. [SKILL.md](../skills/inspect/SKILL.md), [design notes](design-notes.md#inspect) | After every answer; read-only |
 | `/investigate` | Typed only | Pair troubleshooting that gathers evidence until a root cause is confirmed. [SKILL.md](../skills/investigate/SKILL.md), [design notes](design-notes.md#investigate) | A root-cause report with a fix direction, no code |
+| `/anvil-help` | Typed only | Prints a one-screen list of the harness's commands. [SKILL.md](../skills/anvil-help/SKILL.md) | After printing; read-only |
 | `/egm:egm-review` | Typed only, from the egm plugin | Deliberate staged review of a design document through EGM's lenses, outside `forge`'s single pass | At each stage checkpoint; writes its reports to the working directory and edits the document only when you approve fixes |
 | `/opsx:*` | From OpenSpec, per project | Spec-driven change commands; `forge` drives `/opsx:propose` and `/opsx:apply` in repos that have an `openspec/` root | Owned by OpenSpec; inside `forge`, `/opsx:propose`'s planning boundary coincides with checkpoint 1 |
 
@@ -139,6 +140,14 @@ It is read-only apart from a `gh pr checkout` you confirm first.
 ```
 
 With no argument, it asks what the problem is. It keeps a visible Facts / Hypotheses / Eliminated ledger and asks one question per turn. It ends at a root-cause report with no code, and any diagnostic edit needs your consent first.
+
+### `/anvil-help`
+
+```text
+/anvil-help
+```
+
+Prints every harness command with a one-line explanation and a link back to this page. It reads no files and runs nothing.
 
 ### `/egm:egm-review`
 
