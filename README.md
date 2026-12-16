@@ -90,6 +90,8 @@ Install the Anvil Harness from https://github.com/itsmicaio/anvil-harness by fol
 
 You'll need Claude Code 2.1.271 or later, mise, gh, rtk, headroom, Serena, and the superpowers and egm plugins. The full list and every step are in [getting started](docs/getting-started.md#requirements).
 
+Already installed? [Update](docs/getting-started.md#update) moves you to the latest release, and the [changelog](CHANGELOG.md) says what changed.
+
 ## Documentation
 
 - [Getting started](docs/getting-started.md): install by hand or by pasting the repo into Claude Code
@@ -97,6 +99,7 @@ You'll need Claude Code 2.1.271 or later, mise, gh, rtk, headroom, Serena, and t
 - [How it works](docs/how-it-works.md): architecture, `forge` internals, context economy, integrations and the file map
 - [Feedback](docs/feedback.md): how Claude Code surfaces progress, and what the harness uses
 - [Design notes](docs/design-notes.md): the reasoning behind the design
+- [Changelog](CHANGELOG.md): what changed in each release and how to upgrade
 
 ## License
 

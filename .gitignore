@@ -4,6 +4,7 @@
 
 !/.gitignore
 !/agents
+!/CHANGELOG.md
 !/CLAUDE.md
 !/docs
 !/LICENSE
