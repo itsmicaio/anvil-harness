@@ -17,11 +17,12 @@ These hold for the entire run:
   spec that already exists.
 - **Mark each stage change.** Print the marker alone on the first line of its own message,
   before any tool call in that message, and only when the stage changes. Phase 1:
-  `▸ forge · Phase 1 · <n> <name>`, with names `locate`, `explore`, `generate`, `review`,
-  `classify`, `print`, `questions`, `stop` (e.g. `▸ forge · Phase 1 · 4 review`). Phase 2:
-  `▸ forge · Phase 2 · isolate`, `▸ forge · Phase 2 · task N/M` (N is the task about to start,
-  M the total), `▸ forge · Phase 2 · gate`, `▸ forge · Phase 2 · commit`. `▸ forge · done`
-  after the commit, after `Not yet`, or on any Phase 2 stop condition.
+  `▸ forge · <n>/8 <name>`, where `<n>` is the step number and the names are `locate`,
+  `explore`, `generate`, `review`, `classify`, `print`, `questions`, `stop` (e.g.
+  `▸ forge · 4/8 review`). Phase 2: `▸ forge · isolate`, `▸ forge · task N/M` (N is the task
+  about to start, M the total), `▸ forge · gate`, `▸ forge · commit`. Never put the phase
+  name in a marker. `▸ forge · done` after the commit, after `Not yet`, or on any Phase 2
+  stop condition.
 - **Generate first, then ask.** Never interview before the artifact exists. Write the spec,
   mark what you assumed, and *then* put those assumptions to the user as questions. The order
   is the whole point: questions about a draft are concrete and cheap to answer, questions about
