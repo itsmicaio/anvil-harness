@@ -19,6 +19,8 @@ These hold for the entire session:
 
 ## Steps
 
+Print the marker alone on the first line of its own message, before any tool call in that message, and only when the stage changes: `▸ grilling` at step 1, and `▸ grilling · done` at the `ExitPlanMode` handoff or a triage skip. No per-step markers.
+
 ### 1. Triage — decide whether this even needs grilling
 
 Before anything else, gauge the stakes. Grilling a trivial or fully reversible task wastes the user's attention and trains them to ignore the ritual.
@@ -60,7 +62,7 @@ Then turn it into a concrete decision for step 5. If the assumption survives the
 
 ### 5. Put each decision to the user, one at a time
 
-Use the `AskUserQuestion` tool for each genuine decision fork. This gives the user a structured multiple-choice prompt and fires the desktop notification hook, which is exactly right — real input is needed.
+Use the `AskUserQuestion` tool for each genuine decision fork. This gives the user a structured multiple-choice prompt, and Claude Code's built-in notification alerts them if they're away, which is exactly right — real input is needed.
 
 For each `AskUserQuestion` call:
 

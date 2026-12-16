@@ -116,12 +116,13 @@ cp ~/.claude/settings.json ~/.claude/settings.json.bak
 | Key | Lines | What it does | How to merge |
 |---|---|---|---|
 | `permissions` | 6–91 | 59 allow and 21 deny patterns, so routine read-only commands run without a prompt | Append to your `allow` and `deny` arrays, skipping duplicates |
-| `hooks` | 114–157 | `rtk hook claude` on `PreToolUse` Bash; `serena-hooks` on `SessionStart`, `SessionEnd` and `PreToolUse` `mcp__serena__*` | Append each entry to the matching event array; keep your existing hooks |
-| `statusLine` | 92–96 | The context-size meter, through `statusline.sh` | Add it if you have none; otherwise ask |
-| `enabledPlugins` | 111–113 | Enables `superpowers` | Add the entry. `egm` is not listed here; step 2 installs it |
+| `hooks` | 117–160 | `rtk hook claude` on `PreToolUse` Bash; `serena-hooks` on `SessionStart`, `SessionEnd` and `PreToolUse` `mcp__serena__*` | Append each entry to the matching event array; keep your existing hooks |
+| `statusLine` | 92–96 | The context-size meter and the active skill and stage segment, through `statusline.sh` | Add it if you have none; otherwise ask |
+| `env` | 97–99 | Enables Claude Code's task checklist tools in every session on any model, not just `forge`; Opus 5.5 ships them off | Add to your `env` object |
+| `enabledPlugins` | 114–116 | Enables `superpowers` | Add the entry. `egm` is not listed here; step 2 installs it |
 | `attribution` | 2–5 | Drops the Claude co-author footer from commits and PRs | Personal preference |
-| `model`, `effortLevel`, `modelSettings` | 97–106 | Opus 5.5 on the 1M-token window at `xhigh` effort | Personal and cost-bearing. The `[1m]` suffix is what unlocks the 1M window |
-| `tui`, `theme`, `inputNeededNotifEnabled`, `agentPushNotifEnabled` | 107–110 | Fullscreen UI, theme and notifications | Personal preference |
+| `model`, `effortLevel`, `modelSettings` | 100–109 | Opus 5.5 on the 1M-token window at `xhigh` effort | Personal and cost-bearing. The `[1m]` suffix is what unlocks the 1M window |
+| `tui`, `theme`, `inputNeededNotifEnabled`, `agentPushNotifEnabled` | 110–113 | Fullscreen UI, theme and notifications | Personal preference |
 
 **Ask** before merging `permissions` and `hooks`. The allowlist is broad by design: it also auto-approves `mise exec:*`, `curl:*` and several git and docker verbs that change state. It is a convenience, not a sandbox; read [Permissions](design-notes.md#permissions) first.
 
@@ -210,6 +211,7 @@ Start a fresh session with `claude`.
 - `/agents` lists `scout`, `forge-hand`, `gate-runner` and the nine `egm-*` adapters.
 - `/context` reports a 1M-token window. If it shows 200k, the `[1m]` suffix in `model` is not being honoured; see [headroom, per session](design-notes.md#headroom--per-session).
 - The status line shows the context meter.
+- While a harness skill such as `/refine` runs, the status line shows `refine · <stage>` before the context meter.
 - Typing `/` offers `/forge`, `/refine`, `/inspect`, `/investigate` and `/anvil-help`.
 
 Next: [Usage](usage.md), for what to type once it is installed.

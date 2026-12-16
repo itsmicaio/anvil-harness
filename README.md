@@ -60,7 +60,7 @@ Long sessions are where agents get expensive. Five tools keep tokens and cost do
 | [headroom](https://github.com/headroomlabs-ai/headroom) | Per session | A local proxy compresses context in flight on every API request. `headroom_retrieve` pulls any compressed span back by its hash |
 | [Serena](https://github.com/oraios/serena) | Per lookup | Symbol-level code navigation over MCP. headroom's own code memory is turned off in its favour, so a session carries one code memory, not two |
 | Model tiering | Per agent | Judgment stays expensive, mechanics get cheap: design reviewers run on Opus; `scout`, `forge-hand` and the lighter lenses on Sonnet; `gate-runner` on Haiku |
-| Context meter | Per glance | The status line warns `compact soon` at 150k tokens and `COMPACT` at 200k, well short of the 1M window |
+| Context meter | Per glance | The status line warns `compact soon` at 150k tokens and `COMPACT` at 200k, well short of the 1M window, and also names the active skill's stage |
 
 The mechanics are in [context economy](docs/how-it-works.md#context-economy), and the per-agent tiers in [the roster](docs/design-notes.md#the-roster--agents).
 
@@ -95,6 +95,7 @@ You'll need Claude Code 2.1.271 or later, mise, gh, rtk, headroom, Serena, and t
 - [Getting started](docs/getting-started.md): install by hand or by pasting the repo into Claude Code
 - [Usage](docs/usage.md): typical flows and every command
 - [How it works](docs/how-it-works.md): architecture, `forge` internals, context economy, integrations and the file map
+- [Feedback](docs/feedback.md): how Claude Code surfaces progress, and what the harness uses
 - [Design notes](docs/design-notes.md): the reasoning behind the design
 
 ## License
