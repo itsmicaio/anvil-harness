@@ -99,7 +99,7 @@ cp ~/anvil-harness/statusline-context.py ~/.claude/
 cp ~/anvil-harness/RTK.md ~/.claude/
 ```
 
-`LICENSES/` carries the Apache-2.0 text the `egm-*` adapters are under. `README.md`, `LICENSE`, `docs/` and `.gitignore` stay in the clone. `settings.example.json` and `CLAUDE.md` are merged in steps 4 and 5, not copied. The [file map](how-it-works.md#whats-in-here) says what each piece is. To update later, pull the clone and repeat this step.
+`LICENSES/` carries the Apache-2.0 text the `egm-*` adapters are under. `README.md`, `LICENSE`, `docs/` and `.gitignore` stay in the clone. `settings.example.json` and `CLAUDE.md` are merged in steps 4 and 5, not copied. The [file map](how-it-works.md#whats-in-here) says what each piece is. To update later, follow [Update](#update).
 
 **Check**: `ls ~/.claude/skills` shows the six skills, and `ls ~/.claude/agents` shows the twelve agents.
 
@@ -213,5 +213,71 @@ Start a fresh session with `claude`.
 - The status line shows the context meter.
 - While a harness skill such as `/refine` runs, the status line shows `refine · <stage>` before the context meter.
 - Typing `/` offers `/forge`, `/refine`, `/inspect`, `/investigate` and `/anvil-help`.
+
+## Update
+
+How to move an existing install to the latest release. The steps are the same whether you follow them yourself or hand them to Claude Code. Each release's changes and upgrade notes are in the [changelog](../CHANGELOG.md).
+
+Open Claude Code in any directory and paste:
+
+```text
+Update the Anvil Harness in ~/anvil-harness by following the Update section of docs/getting-started.md. Run each step's Do and Check in order. Stop at every Ask and wait for my answer.
+```
+
+### 1. Find the installed version
+
+Read this before moving the clone.
+
+**Do**
+
+```sh
+git -C ~/anvil-harness describe --tags --abbrev=0
+```
+
+**Check**: it prints a tag such as `v1.0.0`. Note it. Exit 128 with "No names found" means a pre-1.0 install: apply every changelog entry. That is not a failed Check. If `~/anvil-harness` is missing, clone it again with the `git clone` line from [install step 3](#3-clone-and-copy-the-pieces) and treat the install as pre-1.0.
+
+### 2. Move the clone to the latest release
+
+Never update to `main`'s head, and never apply `[Unreleased]`.
+
+**Do**
+
+```sh
+git -C ~/anvil-harness fetch --tags
+git -C ~/anvil-harness tag --list 'v*' --sort=-v:refname
+git -C ~/anvil-harness checkout <tag>
+```
+
+Use the first tag the list prints as `<tag>`.
+
+**Check**: `git -C ~/anvil-harness describe --tags` prints that tag.
+
+### 3. Apply the upgrade notes
+
+**Do**: read the entries in `~/anvil-harness/CHANGELOG.md` newer than the version from step 1, oldest first, and follow each entry's `### Upgrading`.
+
+**Ask** before every deletion or replacement an entry lists. Send every re-merge through [install step 4](#4-merge-settingsexamplejson) and [install step 5](#5-merge-claudemd-and-rtkmd), with their Asks.
+
+### 4. Copy the new files
+
+**Do**: list what differs from the clone.
+
+```sh
+diff -rq ~/anvil-harness/skills ~/.claude/skills
+diff -rq ~/anvil-harness/agents ~/.claude/agents
+diff -q ~/anvil-harness/statusline.sh ~/.claude/statusline.sh
+diff -q ~/anvil-harness/statusline-context.py ~/.claude/statusline-context.py
+diff -q ~/anvil-harness/RTK.md ~/.claude/RTK.md
+```
+
+`Only in ~/.claude/...` lines are your own files; `cp` leaves them alone.
+
+**Ask** once whether to overwrite the files that differ.
+
+Then repeat only the `cp` block from [install step 3](#3-clone-and-copy-the-pieces), not the clone.
+
+### 5. Check the update
+
+**Check**: run the checks in [install step 8](#8-verify), plus each applied entry's Upgrading checks.
 
 Next: [Usage](usage.md), for what to type once it is installed.

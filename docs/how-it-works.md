@@ -155,6 +155,7 @@ The `.gitignore` is a whitelist: it ignores everything and re-includes only the 
 |---|---|
 | `.gitignore` | The whitelist that keeps runtime state out |
 | `agents/` | The nine EGM routing adapters (tiered model and effort, persona stays upstream) plus `scout`, `forge-hand` and `gate-runner` |
+| `CHANGELOG.md` | Release notes and per-release upgrade steps |
 | `CLAUDE.md` | Standing rules, loaded into every session |
 | `docs/` | Design notes and the getting started, usage and how-it-works guides, plus the [feedback](feedback.md) catalogue |
 | `LICENSE` | MIT license for the repo |
