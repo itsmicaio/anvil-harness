@@ -75,7 +75,7 @@ Four commands cover most days, and each one stops where you decide.
 | `/investigate` | Pair troubleshooting that gathers evidence until a root cause is confirmed | `/investigate checkout returns 500 after the payment webhook retries` | A root-cause report with a fix direction, no code |
 | `/refine` | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge` | `/refine users can't reset their password from the mobile app` | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 
-Also on hand: `grilling` (or `/grill-me`) to stress-test a design first, `/egm:egm-review` for a deliberate full review, and OpenSpec's `/opsx:*`. Type `/anvil-help` for the list in a session; every command is in [usage](docs/usage.md#commands).
+Also on hand: `grilling` ("grill me on this plan") to stress-test a design first, `/egm:egm-review` for a deliberate full review, and OpenSpec's `/opsx:*`. Type `/anvil-help` for the list in a session; every command is in [usage](docs/usage.md#commands).
 
 ## Get started
 
@@ -102,4 +102,4 @@ You'll need Claude Code 2.1.271 or later, mise, gh, rtk, headroom, Serena, and t
 Released under the [MIT License](LICENSE). Two parts come from elsewhere:
 
 - The nine `agents/egm-*.md` adapters are modified from [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) and remain under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
-- `skills/grilling` and `skills/grill-me` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock.
+- `skills/grilling` is adapted from [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock.

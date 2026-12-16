@@ -137,7 +137,7 @@ flowchart TD
 
 ### grilling
 
-Adapted from [mattpocock/skills](https://github.com/mattpocock/skills). `/grill-me` is the typed wrapper around `grilling`. See [grilling](design-notes.md#grilling).
+Adapted from [mattpocock/skills](https://github.com/mattpocock/skills). It has no slash command; ask in plain words, such as "grill me on this plan". See [grilling](design-notes.md#grilling).
 
 ### superpowers
 

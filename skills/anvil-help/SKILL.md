@@ -13,13 +13,11 @@ Print the block below exactly as written, as rendered Markdown, and nothing else
 | Command | What it's for |
 |---|---|
 | `/forge <idea or #issue>` | Idea to committed code: spec, zero-context review, TDD. Stops at spec approval, the `Forge it` prompt, then a local commit |
-| `/grilling` | Stress-test a plan one decision at a time before anything is built |
-| `/grill-me` | Typed entry point for `grilling` |
 | `/refine <idea or #issue>` | Discovery that ends in a GitHub issue, ready for `/forge` |
 | `/investigate <symptom>` | Pair debugging until a root cause is confirmed; a report, never a fix |
 | `/inspect [PR, diff, file]` | Explain a change in plain language; then type `hate it` or `how to test` |
 | `/anvil-help` | This list |
 
-`forge`, `grilling` and `refine` also start from plain requests ("let's build X", "grill me", "open an issue for Y"); the others run only when typed.
+`forge` and `refine` also start from plain requests ("let's build X", "open an issue for Y"); the others run only when typed.
 
 Full guide: https://github.com/itsmicaio/anvil-harness/blob/main/docs/usage.md

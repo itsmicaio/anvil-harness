@@ -1,6 +1,7 @@
 ---
 name: grilling
 description: Relentlessly stress-test a plan, design, or decision before any of it gets built — surface the single riskiest assumption, then put each open decision to the user one at a time with a recommended answer, until you reach a shared, defensible understanding. Explores the codebase to settle facts before asking. Use when the user wants to pressure-test their thinking, de-risk a design, or uses any 'grill', 'stress-test', 'poke holes', or 'what am I missing' trigger phrase — OR proactively, before consequential or hard-to-reverse work, when key decisions are still ambiguous. Ends by handing the agreed decisions to plan mode. Do NOT use for trivial or easily reversible tasks, for filing GitHub issues (that's refine), or for in-conversation task tracking (that's TodoWrite).
+user-invocable: false
 ---
 
 # Grilling

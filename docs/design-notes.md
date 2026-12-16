@@ -144,16 +144,10 @@ Takes a feature from idea to committed code in one flow, with exactly two places
 
 Relentlessly stress-tests a plan, design or decision *before* any of it gets built. Surfaces the single riskiest assumption first, then walks every open decision one at a time until the design is defensible. This is the skill `CLAUDE.md` routes consequential work through.
 
-- **Triggers on** — "grill", "stress-test", "poke holes", "what am I missing"; or proactively before consequential, hard-to-reverse work when key decisions are still ambiguous.
+- **Triggers on** — "grill", "stress-test", "poke holes", "what am I missing"; or proactively before consequential, hard-to-reverse work when key decisions are still ambiguous. Never typed: it carries `user-invocable: false`, which keeps it out of the `/` menu while the model can still load it.
 - **What it does** — explores first to settle facts, maps a decision tree ranked by blast radius × irreversibility, steelmans then breaks the most load-bearing assumption, and puts each fork to the user with a recommended answer, the tradeoff being accepted, and an explicit invitation to overrule. Keeps a visible Resolved/Open ledger and sweeps for contradictions after every answer.
 - **Where it stops** — *"Explore all you want; change nothing until the plan is approved."* Hands the agreed decisions to plan mode.
 - **Notable** — `references/playbook.md` carries the attack vectors (failure modes, concurrency, migration, blast radius, the *"figure it out as I go" hunt*) **and** guardrails against over-grilling. Over-grilling a settled design is treated as its own failure mode, not as extra diligence.
-
-### `grill-me`
-
-A thirteen-line wrapper that loads `grilling` and runs its process. All the logic lives in `grilling`; this exists only so `/grill-me` works as a typed command.
-
-- **Notable** — carries `disable-model-invocation: true`, so the model can't fire it on its own. The model-facing path is `grilling`; this one is mine. Worth stealing as a pattern whenever you want a skill available to a human but not auto-triggered.
 
 ### `refine`
 
@@ -177,7 +171,7 @@ Explains any content I hand it — a PR, diff, git range, file, directory or pas
 
 Pair troubleshooting. Investigates a bug with me until it reaches a confirmed root cause; does the legwork itself and grills me only for what it can't reach.
 
-- **Triggers on** — typed only: `/investigate <bug or symptom>`. Carries `disable-model-invocation: true` like `grill-me`, so it never competes with `systematic-debugging`'s any-bug trigger.
+- **Triggers on** — typed only: `/investigate <bug or symptom>`. Carries `disable-model-invocation: true` like `inspect` and `anvil-help`, so it never competes with `systematic-debugging`'s any-bug trigger.
 - **What it does** — loads `systematic-debugging` for the method and layers a pairing protocol on top. Gathers evidence before asking anything: code, git history, logs, read-only MCP sources found at runtime via `ToolSearch`, and the existing repro. Keeps a visible Facts / Hypotheses / Eliminated ledger, and asks one question per turn, each naming the hypothesis it tests and what each answer would mean.
 - **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/forge` with the report, or turn it into an issue with `/refine` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
 - **Notable** — a cause counts as confirmed only when a check stated *before* it ran came out as predicted and a surviving rival predicted otherwise; *"it fits the facts"* earns only **probable**. Factual questions never mark a recommended option, because anchoring an observation corrupts the evidence.
