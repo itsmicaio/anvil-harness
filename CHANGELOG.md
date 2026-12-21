@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The `project-setup` skill: a typed-only wizard that turns a project description into a blueprint and hands it to `/forge` to scaffold. See [usage](docs/usage.md#project-setup).
+
+### Changed
+
+- `forge` reads a `/project-setup` blueprint (`~/.claude/plans/project-*.md`) as its input, with no GitHub remote needed.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
