@@ -19,6 +19,8 @@ flowchart TD
   rc -->|"you run /forge"| forge
   rc -->|"or /refine"| refine
   insp["/inspect"] --> standalone["standalone, read-only"]
+  ps["/project-setup"] --> stop0["human stop: Scaffold it"]
+  stop0 -->|"forge on the blueprint"| forge
   forge --> osp{"openspec/ present?"}
   osp -->|"yes"| specos["spec in openspec/changes"]
   osp -->|"no"| specplan["spec in a plan file"]
@@ -77,6 +79,7 @@ When the work should wait, or someone else will build it:
 | `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 | `/inspect` | Typed only | Explains a PR, diff, file or pasted text; judges it or plans a test only on request. [SKILL.md](../skills/inspect/SKILL.md), [design notes](design-notes.md#inspect) | After every answer; read-only |
 | `/investigate` | Typed only | Pair troubleshooting that gathers evidence until a root cause is confirmed. [SKILL.md](../skills/investigate/SKILL.md), [design notes](design-notes.md#investigate) | A root-cause report with a fix direction, no code |
+| `/project-setup` | Typed only | Turns a project description into a blueprint, one stage at a time, for `/forge` to scaffold. [SKILL.md](../skills/project-setup/SKILL.md), [design notes](design-notes.md#project-setup) | The `Scaffold it` prompt; nothing is written outside `~/.claude/plans/` before it |
 | `/anvil-help` | Typed only | Prints a one-screen list of the harness's commands. [SKILL.md](../skills/anvil-help/SKILL.md) | After printing; read-only |
 | `/egm:egm-review` | Typed only, from the egm plugin | Deliberate staged review of a design document through EGM's lenses, outside `forge`'s single pass | At each stage checkpoint; writes its reports to the working directory and edits the document only when you approve fixes |
 | `/opsx:*` | From OpenSpec, per project | Spec-driven change commands; `forge` drives `/opsx:propose` and `/opsx:apply` in repos that have an `openspec/` root | Owned by OpenSpec; inside `forge`, `/opsx:propose`'s planning boundary coincides with checkpoint 1 |
@@ -91,7 +94,7 @@ Model-invocable commands also fire from plain requests such as "let's build X" o
 /forge https://github.com/<owner>/<repo>/issues/42
 ```
 
-An issue can be given as `#n`, a URL or `owner/repo#n`, and a `refine` draft path is read the same way. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. The spec goes to `openspec/changes/<id>/` when the repo has an `openspec/` root, and to `~/.claude/plans/<name>.md` otherwise. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
+An issue can be given as `#n`, a URL or `owner/repo#n`, and a `refine` draft path is read the same way. A `/project-setup` blueprint is read the same way too, and needs no GitHub remote. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. The spec goes to `openspec/changes/<id>/` when the repo has an `openspec/` root, and to `~/.claude/plans/<name>.md` otherwise. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
 
 It stops at spec approval, then at the `Forge it` prompt, then at a local commit. See [At a checkpoint](#at-a-checkpoint).
 
@@ -130,6 +133,14 @@ It is read-only apart from a `gh pr checkout` you confirm first.
 ```
 
 With no argument, it asks what the problem is. It keeps a visible Facts / Hypotheses / Eliminated ledger and asks one question per turn. It ends at a root-cause report with no code, and any diagnostic edit needs your consent first.
+
+### `/project-setup`
+
+```text
+/project-setup <description>
+```
+
+It drafts a blueprint at `~/.claude/plans/project-<slug>.md`, then asks about each stage in turn: apps, stack, organization and infra. It stops at a `Scaffold it` / `Not yet` prompt; on `Scaffold it` it runs `git init` on the target with an empty initial commit, then either starts `/forge` in the session when the current directory was empty, or prints `Next: cd <target> && claude "/forge <blueprint path>"`.
 
 ### `/anvil-help`
 

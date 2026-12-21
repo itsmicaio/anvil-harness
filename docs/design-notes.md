@@ -176,6 +176,15 @@ Pair troubleshooting. Investigates a bug with me until it reaches a confirmed ro
 - **Where it stops** — at a root-cause report with a fix direction but no code. I plan the fix by invoking `/forge` with the report, or turn it into an issue with `/refine` if it should wait. Read-only by default: each diagnostic edit needs my consent and is undone by exact reverse edit, never `git checkout` or `stash`, so my uncommitted work survives.
 - **Notable** — a cause counts as confirmed only when a check stated *before* it ran came out as predicted and a surviving rival predicted otherwise; *"it fits the facts"* earns only **probable**. Factual questions never mark a recommended option, because anchoring an observation corrupts the evidence.
 
+### `project-setup`
+
+Turns a project description into a blueprint I can hand to `/forge`. It drafts first, then asks me stage by stage, so a new project starts from a reviewed plan instead of a blank folder.
+
+- **Triggers on** — typed only: `/project-setup <description>`. Carries `disable-model-invocation: true` like `inspect` and `investigate`; "let's build X" still routes to `forge`.
+- **What it does** — drafts the blueprint at `~/.claude/plans/project-<slug>.md`, then asks about apps, stack, organization and infra, a few questions per stage. Whatever it doesn't ask stays in the blueprint as a recommendation I can edit before approving.
+- **Where it stops** — at the `Scaffold it` / `Not yet` prompt. Until I pick `Scaffold it`, nothing is written outside `~/.claude/plans/`. After it, the target gets `git init` and an empty initial commit, and `/forge` builds the skeleton from the blueprint.
+- **Notable** — the defaults are anonymized observations from real projects, bundled in `references/defaults.md`. Tool and framework versions are pinned to majors only, with exact versions looked up live. There are no presets: each convention axis is decided on its own.
+
 ## `settings.example.json`
 
 The live `settings.json` is **not** tracked here. Claude Code and its integrations rewrite it at runtime — one agent daemon alone had injected 40 KB of generated hook boilerplate — so committing it would mean committing machine state and fighting a permanently dirty tree. `settings.example.json` is the hand-authored subset: the parts that were actually chosen, with `$HOME` in place of absolute paths so it's portable.

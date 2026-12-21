@@ -85,7 +85,7 @@ ls ~/.claude/skills ~/.claude/agents
 ls ~/.claude/statusline.sh ~/.claude/statusline-context.py ~/.claude/RTK.md
 ```
 
-**Ask** before copying over anything that already exists. The repo brings six skills (`forge`, `grilling`, `refine`, `inspect`, `investigate`, `anvil-help`) and twelve agents (nine `egm-*`, plus `scout`, `forge-hand` and `gate-runner`). If any of those names, or `statusline.sh`, `statusline-context.py` or `RTK.md`, is already in `~/.claude`, ask whether to overwrite, keep yours, or skip it.
+**Ask** before copying over anything that already exists. The repo brings seven skills (`forge`, `grilling`, `refine`, `inspect`, `investigate`, `project-setup`, `anvil-help`) and twelve agents (nine `egm-*`, plus `scout`, `forge-hand` and `gate-runner`). If any of those names, or `statusline.sh`, `statusline-context.py` or `RTK.md`, is already in `~/.claude`, ask whether to overwrite, keep yours, or skip it.
 
 Then copy:
 
@@ -101,7 +101,7 @@ cp ~/anvil-harness/RTK.md ~/.claude/
 
 `LICENSES/` carries the Apache-2.0 text the `egm-*` adapters are under. `README.md`, `LICENSE`, `docs/` and `.gitignore` stay in the clone. `settings.example.json` and `CLAUDE.md` are merged in steps 4 and 5, not copied. The [file map](how-it-works.md#whats-in-here) says what each piece is. To update later, follow [Update](#update).
 
-**Check**: `ls ~/.claude/skills` shows the six skills, and `ls ~/.claude/agents` shows the twelve agents.
+**Check**: `ls ~/.claude/skills` shows the seven skills, and `ls ~/.claude/agents` shows the twelve agents.
 
 ### 4. Merge `settings.example.json`
 
@@ -212,7 +212,7 @@ Start a fresh session with `claude`.
 - `/context` reports a 1M-token window. If it shows 200k, the `[1m]` suffix in `model` is not being honoured; see [headroom, per session](design-notes.md#headroom--per-session).
 - The status line shows the context meter.
 - While a harness skill such as `/refine` runs, the status line shows `refine · <stage>` before the context meter.
-- Typing `/` offers `/forge`, `/refine`, `/inspect`, `/investigate` and `/anvil-help`.
+- Typing `/` offers `/forge`, `/refine`, `/inspect`, `/investigate`, `/project-setup` and `/anvil-help`.
 
 ## Update
 
