@@ -48,7 +48,7 @@ The review is a single pass on purpose. The staged gate it replaced once grew a 
 
 ## OpenSpec, per project
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is optional and per project, pinned with mise in the repos that use it. When a repo has an `openspec/` root, `forge` writes its spec to `openspec/changes/<id>/` and drives the project's `/opsx:*` commands. Everywhere else it writes a throwaway plan file in `~/.claude/plans/`, outside the repo, and the harness never runs `openspec init` for you. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) is a worked example; the routing is in [how it works](docs/how-it-works.md#openspec).
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is optional and per project, pinned with mise in the repos that use it. When a repo has an `openspec/` root, `forge` writes its spec to `openspec/changes/<id>/` and drives the project's `/opsx:*` commands. Everywhere else it writes a throwaway plan file in `~/.claude/plans/`, outside the repo, and the harness runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) is a worked example; the routing is in [how it works](docs/how-it-works.md#openspec).
 
 ## Token economy
 

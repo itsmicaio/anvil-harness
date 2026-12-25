@@ -33,7 +33,7 @@ Loaded into every session, in every project.
 | **GitHub** — prefer `gh` for PRs and restricted-file reads | |
 | **Shell commands** — flat, explicit, one command per line; no `for` loops, no `$(...)`, no variable assignments, even when more verbose | Readability, but mainly auto-approval: flat commands match the allowlist patterns below and run without prompting. A compound command doesn't |
 | **Working style** — ask before assuming; route consequential or hard-to-reverse work through `grilling` before building or planning; skip it for small reversible tasks | |
-| **Workflow** — route substantive work through `forge`, and grilled work back to it; judge risk by what acting on a change does; never create an `openspec/` root; worktrees inside the repo; superpowers skills that compete with `grilling` and `forge` switched off; never edit `plugins/` | The section that keeps three opinionated tools from fighting. The flow's own rules live in `forge`. See [Workflow](#workflow) below |
+| **Workflow** — route substantive work through `forge`, and grilled work back to it; judge risk by what acting on a change does; never create an `openspec/` root unless I chose it; worktrees inside the repo; superpowers skills that compete with `grilling` and `forge` switched off; never edit `plugins/` | The section that keeps three opinionated tools from fighting. The flow's own rules live in `forge`. See [Workflow](#workflow) below |
 
 ## Workflow
 
@@ -181,9 +181,9 @@ Pair troubleshooting. Investigates a bug with me until it reaches a confirmed ro
 Turns a project description into a blueprint I can hand to `/forge`. It drafts first, then asks me stage by stage, so a new project starts from a reviewed plan instead of a blank folder.
 
 - **Triggers on** — typed only: `/project-setup <description>`. Carries `disable-model-invocation: true` like `inspect` and `investigate`; "let's build X" still routes to `forge`.
-- **What it does** — drafts the blueprint at `~/.claude/plans/project-<slug>.md`, then asks about apps, stack, organization and infra, a few questions per stage. Whatever it doesn't ask stays in the blueprint as a recommendation I can edit before approving.
-- **Where it stops** — at the `Scaffold it` / `Not yet` prompt. Until I pick `Scaffold it`, nothing is written outside `~/.claude/plans/`. After it, the target gets `git init` and an empty initial commit, and `/forge` builds the skeleton from the blueprint.
-- **Notable** — the defaults are anonymized observations from real projects, bundled in `references/defaults.md`. Tool and framework versions are pinned to majors only, with exact versions looked up live. There are no presets: each convention axis is decided on its own.
+- **What it does** — drafts the blueprint at `~/.claude/plans/project-<slug>.md`, then asks about apps, stack, organization and infra, a few questions per stage, including whether to adopt OpenSpec unless my description already says. Whatever it doesn't ask stays in the blueprint as a recommendation I can edit before approving.
+- **Where it stops** — at the `Scaffold it` / `Not yet` prompt. Until I pick `Scaffold it`, nothing is written outside `~/.claude/plans/`. After it, any input files my description named move out of the target, the target gets `git init` and an empty initial commit, and `/forge` builds the skeleton from the blueprint.
+- **Notable** — the defaults are anonymized observations from real projects, bundled in `references/defaults.md`. Tool and framework versions are pinned to majors only, with exact versions looked up live. There are no presets: each convention axis is decided on its own. The skeleton has a `README.md`, and the blueprint an Owner checklist of the manual steps left to me, with exact values, which the README repeats as first-time setup.
 
 ## `settings.example.json`
 

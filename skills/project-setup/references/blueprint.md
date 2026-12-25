@@ -42,11 +42,15 @@ Target: <absolute path>
 - Deploy model: <deploy on merge | manual staging and prod>
 - Environments: <list>
 - Dependency pins: <exact | range>, tool versions pinned in <file>
-- Where project rules live: <CLAUDE.md | openspec/config.yaml | both>
+- OpenSpec: <adopted, CLI <1.x.y>, artifacts in <tag> | not adopted>
+- Where project rules live: <CLAUDE.md | CLAUDE.md + openspec/config.yaml>
 - Docs and commit language: <language>, <commit convention>
 
 ## Infra
 - Hosting: <platform, or none>
+- Deploy targets: <name per deployed app, or none>
+- Repository: <owner>/<name>, <private|public>
+- Security headers: <headers | deferred | not web hosting>
 - Environments: <list, or none>
 - Secrets: <where they live, or none>
 - Scheduled work: <cron or queue, or none>
@@ -59,13 +63,23 @@ Target: <absolute path>
 
 ## Scaffold scope
 Skeleton only:
+- <when OpenSpec is adopted, first: the steps of `## OpenSpec install` in `references/defaults.md`, copied here with exact values>
 - root config
 - each app's minimal runnable entry
 - the shared package
 - `CLAUDE.md` with the gate
+- `README.md` in the docs language: what the project is; how to run it (`mise install`, <install command>, `check`); the Owner checklist as "First-time setup"
 - a `check` gate that passes
 
 Features go in later `/forge` runs.
+
+## Owner checklist
+Run by the owner after forge's commit, in order. Omit a step whose condition is false. A value the redaction sweep strips stays a `<placeholder>`.
+1. `gh repo create <owner>/<name> --<private|public> --source "<target>" --remote origin --push`
+2. <when hosted> Create the hosting project `<deploy-target name>`, connected to the repo when the host builds.
+3. <when the host builds> Set its build env vars to the pinned versions: `NODE_VERSION=<version>`, `PNPM_VERSION=<version>`.
+4. <when there are secrets> Set the secrets, by name only: <names>.
+5. <when there is a custom domain> Add `<domain>` and cut DNS over.
 
 ## Unknowns
 - <what needs a spike or a lookup before it can be decided>

@@ -109,7 +109,7 @@ MCP configuration lives in your user-level Claude Code config and is deliberatel
 
 ### OpenSpec
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is worth adopting in your own project repos, pinned per repo with mise. An `openspec/` root routes `forge` to `openspec/changes/<id>/`; otherwise it writes a plan file outside the repo. The agent never runs `openspec init` for you. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the worked example, with its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) tree. More in [the workflow notes](design-notes.md#workflow).
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is worth adopting in your own project repos, pinned per repo with mise. An `openspec/` root routes `forge` to `openspec/changes/<id>/`; otherwise it writes a plan file outside the repo. The agent runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the worked example, with its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) tree. More in [the workflow notes](design-notes.md#workflow).
 
 ```mermaid
 flowchart TD

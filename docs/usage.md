@@ -140,7 +140,7 @@ With no argument, it asks what the problem is. It keeps a visible Facts / Hypoth
 /project-setup <description>
 ```
 
-It drafts a blueprint at `~/.claude/plans/project-<slug>.md`, then asks about each stage in turn: apps, stack, organization and infra. It stops at a `Scaffold it` / `Not yet` prompt; on `Scaffold it` it runs `git init` on the target with an empty initial commit, then either starts `/forge` in the session when the current directory was empty, or prints `Next: cd <target> && claude "/forge <blueprint path>"`.
+It drafts a blueprint at `~/.claude/plans/project-<slug>.md`, then asks about each stage in turn: apps, stack, organization and infra. The organization stage asks whether to adopt OpenSpec, unless your description already says; on yes, `/forge` installs it as the scaffold's first item. If the target folder holds only files your description names, such as a brand PDF, `Scaffold it` also moves them out (to a sibling `<slug>-inputs/` by default) before `git init`. It stops at a `Scaffold it` / `Not yet` prompt; on `Scaffold it` it runs `git init` on the target with an empty initial commit, then either starts `/forge` in the session when the current directory was empty, or prints `Next: cd <target> && claude "/forge <blueprint path>"`.
 
 ### `/anvil-help`
 
