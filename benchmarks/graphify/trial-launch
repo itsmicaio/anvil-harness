@@ -54,6 +54,9 @@ draw() {
 
 pass_through() {
   [[ $GRAPHIFY_TRIAL == off ]] && return 0
+  # A workspace with its own config dir runs its own harness and keeps its transcripts elsewhere.
+  local default_config=$HOME/.claude
+  [[ -n $CLAUDE_CONFIG_DIR && ${CLAUDE_CONFIG_DIR:A} != ${default_config:A} ]] && return 0
   local arg
   for arg in "$@"; do
     case $arg in
@@ -136,7 +139,7 @@ ensure_graph() {
 
 arm_flags() {
   [[ $1 == graphify || $1 == graphify+scout ]] || return 0
-  local config=$W/mcp/$key.json steering tools agents
+  local config=$W/mcp/$key.json steering tools denied agents
   mkdir -p $W/mcp || return 1
   $JQ -cn --arg command $MISE --arg graph $graph/graphify-out/graph.json \
     '{mcpServers: {graphify: {command: $command, args: ($ARGS.positional + ["--", "graphify-mcp", $graph])}}}' \
@@ -145,8 +148,10 @@ arm_flags() {
   [[ -r $W/steering.txt ]] || return 1
   steering=$(<$W/steering.txt)
   tools=$($JQ -r '.mcp_tools_allowed | map("mcp__graphify__" + .) | join(",")' $W/trial.json) || return 1
-  [[ -n $steering && -n $tools ]] || return 1
-  extra+=(--mcp-config=$config --append-system-prompt=$steering --allowedTools=$tools)
+  # --allowedTools only skips the permission prompt; --disallowedTools removes the tools.
+  denied=$($JQ -r '.mcp_tools_excluded | keys_unsorted | map("mcp__graphify__" + .) | join(",")' $W/trial.json) || return 1
+  [[ -n $steering && -n $tools && -n $denied ]] || return 1
+  extra+=(--mcp-config=$config --append-system-prompt=$steering --allowedTools=$tools --disallowedTools=$denied)
   if [[ $1 == graphify+scout ]]; then
     agents=$($JQ -c . $W/agents/scout-graph.json) || return 1
     extra+=(--agents=$agents)

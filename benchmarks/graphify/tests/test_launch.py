@@ -78,7 +78,8 @@ class LauncherCase(unittest.TestCase):
         self.random.write_bytes(struct.pack("<I", number))
 
     def env(self, **extra):
-        env = {k: v for k, v in os.environ.items() if k != "GRAPHIFY_TRIAL"}
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("GRAPHIFY_TRIAL", "CLAUDE_CONFIG_DIR")}
         env.update(
             TRIAL_HEADROOM=str(self.headroom), TRIAL_MISE=str(self.mise),
             TRIAL_GRAPH_ROOT=str(self.graphs), TRIAL_W=str(self.kit),
@@ -130,24 +131,28 @@ class LauncherCase(unittest.TestCase):
 
     def graph_flags(self, flags, scout=False):
         steering = (self.kit / "steering.txt").read_text().rstrip("\n")
-        allowed = json.loads((self.kit / "trial.json").read_text())["mcp_tools_allowed"]
+        trial = json.loads((self.kit / "trial.json").read_text())
         config = self.kit / "mcp" / f"{self.key()}.json"
         expected = [
             f"--mcp-config={config}",
             f"--append-system-prompt={steering}",
-            "--allowedTools=" + ",".join(f"mcp__graphify__{n}" for n in allowed),
+            "--allowedTools=" + ",".join(f"mcp__graphify__{n}" for n in trial["mcp_tools_allowed"]),
+            "--disallowedTools=mcp__graphify__list_prs,mcp__graphify__get_pr_impact,"
+            "mcp__graphify__triage_prs",
         ]
-        self.assertEqual(flags[:3], expected)
+        self.assertEqual(sorted(trial["mcp_tools_excluded"]),
+                         ["get_pr_impact", "list_prs", "triage_prs"])
+        self.assertEqual(flags[:4], expected)
         if scout:
-            self.assertEqual(len(flags), 4)
-            self.assertTrue(flags[3].startswith("--agents={"))
-            self.assertNotIn("\n", flags[3])
+            self.assertEqual(len(flags), 5)
+            self.assertTrue(flags[4].startswith("--agents={"))
+            self.assertNotIn("\n", flags[4])
             self.assertEqual(
-                json.loads(flags[3].removeprefix("--agents=")),
+                json.loads(flags[4].removeprefix("--agents=")),
                 json.loads((self.kit / "agents/scout-graph.json").read_text()),
             )
         else:
-            self.assertEqual(len(flags), 3)
+            self.assertEqual(len(flags), 4)
 
     def session_id(self, flag):
         self.assertTrue(flag.startswith("--session-id="), flag)
@@ -324,6 +329,19 @@ class PassThrough(LauncherCase):
     def test_env_switch(self):
         self.assertEqual(self.launch("a b", "", GRAPHIFY_TRIAL="off"), ["a b", ""])
         self.assertEqual(self.ledger(), [])
+
+    def test_other_claude_config_dir_skips_graphify(self):
+        other = self.tmp / "other-config"
+        other.mkdir()
+        self.assertEqual(self.launch("fix x", CLAUDE_CONFIG_DIR=str(other)), ["fix x"])
+        self.assertEqual(self.ledger(), [])
+        self.assertEqual(self.mise_calls(), [])
+
+    def test_default_claude_config_dir_keeps_graphify(self):
+        home = self.tmp / "home"
+        (home / ".claude").mkdir(parents=True)
+        self.launch("hi", HOME=str(home), CLAUDE_CONFIG_DIR=f"{home}/.claude/")
+        self.assertEqual(self.ledger()[0]["arm"], "graphify")
 
 
 class Errors(LauncherCase):
