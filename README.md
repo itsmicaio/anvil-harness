@@ -48,7 +48,7 @@ The review is a single pass on purpose. The staged gate it replaced once grew a 
 
 ## OpenSpec, per project
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is optional and per project, pinned with mise in the repos that use it. When a repo has an `openspec/` root, `forge` writes its spec to `openspec/changes/<id>/` and drives the project's `/opsx:*` commands. Everywhere else it writes a throwaway plan file in `~/.claude/plans/`, outside the repo, and the harness never runs `openspec init` for you. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) is a worked example; the routing is in [how it works](docs/how-it-works.md#openspec).
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is optional and per project, pinned with mise in the repos that use it. When a repo has an `openspec/` root, `forge` writes its spec to `openspec/changes/<id>/` and drives the project's `/opsx:*` commands. Everywhere else it writes a throwaway plan file in `~/.claude/plans/`, outside the repo, and the harness runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) is a worked example; the routing is in [how it works](docs/how-it-works.md#openspec).
 
 ## Token economy
 
@@ -75,7 +75,7 @@ Four commands cover most days, and each one stops where you decide.
 | `/investigate` | Pair troubleshooting that gathers evidence until a root cause is confirmed | `/investigate checkout returns 500 after the payment webhook retries` | A root-cause report with a fix direction, no code |
 | `/refine` | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge` | `/refine users can't reset their password from the mobile app` | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 
-Also on hand: `grilling` ("grill me on this plan") to stress-test a design first, `/egm:egm-review` for a deliberate full review, and OpenSpec's `/opsx:*`. Type `/anvil-help` for the list in a session; every command is in [usage](docs/usage.md#commands).
+Also on hand: `grilling` ("grill me on this plan") to stress-test a design first, `/project-setup` to plan a new project before `/forge` scaffolds it, `/egm:egm-review` for a deliberate full review, and OpenSpec's `/opsx:*`. Type `/anvil-help` for the list in a session; every command is in [usage](docs/usage.md#commands).
 
 ## Get started
 

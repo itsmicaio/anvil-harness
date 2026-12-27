@@ -16,6 +16,7 @@ Print the block below exactly as written, as rendered Markdown, and nothing else
 | `/refine <idea or #issue>` | Discovery that ends in a GitHub issue, ready for `/forge` |
 | `/investigate <symptom>` | Pair debugging until a root cause is confirmed; a report, never a fix |
 | `/inspect [PR, diff, file]` | Explain a change in plain language; then type `hate it` or `how to test` |
+| `/project-setup <description>` | New-project wizard: apps, stack, organization, infra; ends at a blueprint for `/forge` |
 | `/anvil-help` | This list |
 
 `forge` and `refine` also start from plain requests ("let's build X", "open an issue for Y"); the others run only when typed.

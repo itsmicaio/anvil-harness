@@ -4,6 +4,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The `project-setup` skill: a typed-only wizard that turns a project description into a blueprint and hands it to `/forge` to scaffold. See [usage](docs/usage.md#project-setup).
+
+### Changed
+
+- `forge` reads a `/project-setup` blueprint (`~/.claude/plans/project-*.md`) as its input, with no GitHub remote needed.
+- The `CLAUDE.md` rule and `forge` now allow `openspec init` when the owner chose it, by asking or by picking it in `/project-setup`. Unprompted proposals stay banned.
+
+### Upgrading
+
+**Ask** before replacing the `openspec init` line in the `## Workflow` section of `~/.claude/CLAUDE.md` with the current one from `~/anvil-harness/CLAUDE.md`. Replace it, do not append.
+
+**Check**: `grep -n 'openspec init' ~/.claude/CLAUDE.md` prints one line, and it says `unprompted`.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

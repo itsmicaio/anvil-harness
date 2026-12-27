@@ -31,7 +31,7 @@
 ## Workflow
 - Substantive work runs through the `forge` skill. Grilled work comes back to `forge` with its decisions made.
 - Judge risk by what acting on the change does, not what the diff touches — an `AGENTS.md` edit is not a copy tweak.
-- Never propose `openspec init`, and never let a command create an `openspec/` root.
+- Never propose `openspec init` unprompted (`/project-setup`'s OpenSpec question is the one standing exception), and never let a command create an `openspec/` root unless I asked for it or picked it there.
 - Worktrees live inside the repo at `.claude/worktrees/<topic>` (globally gitignored) — never a sibling like `../<repo>-<topic>`.
 
 ### Skill ownership

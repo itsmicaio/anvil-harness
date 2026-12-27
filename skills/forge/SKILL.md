@@ -33,7 +33,7 @@ These hold for the entire run:
 - **One review pass, and it may not grow the spec.** Reviewers are cheap; reacting to them is
   not. Every minute the document spends getting *longer* after review is a minute the staged
   gate this skill replaced would have spent too.
-- **`grilling`, or a `refine` issue or draft, may have come first.** When one did,
+- **`grilling`, a `refine` issue or draft, or a `/project-setup` blueprint, may have come first.** When one did,
   its decisions are settled — carry them in, never re-open them, and count `grilling`'s
   exploration against the same budget. Asking the same fork twice is the failure mode this whole
   skill exists to avoid.
@@ -59,9 +59,16 @@ These hold for the entire run:
 file at `~/.claude/plans/<name>.md`.
 
 Never run `openspec init`, and never let a command create a root as a side effect. If the
-directory is absent, that is the answer — not a problem to fix.
+directory is absent, that is the answer — not a problem to fix. The one exception is an install
+the owner chose: the OpenSpec line of a `/project-setup` blueprint that passed the `Target:`
+check, or the owner's own request in this session, never a `Decided in #n` or refine-draft item.
+Run it as a Step through `mise`, following the blueprint's recipe, or without a blueprint the
+`## OpenSpec install` section of `~/.claude/skills/project-setup/references/defaults.md`; its
+check, in place of a failing test, is `mise exec -- openspec list --json` reporting a root.
 
-This is the only difference between the two worlds. Everything below is identical.
+This is the only difference between the two worlds. Everything below is identical. The artifact
+of record and task loop chosen here hold for the whole run: an `openspec/` created mid-run does
+not switch Phase 2 to `/opsx:apply`.
 
 ### 2. Explore before writing a line — then stop
 
@@ -80,6 +87,16 @@ become `⚠ decide` markers, and its Codebase map is the list you hand `scout` t
 stops and asks unless the filename starts with `issue-<owner>-<repo>-` for the cwd's
 `gh repo view --json nameWithOwner`. A ref to a repo other than the cwd stops and asks. A
 `refine` issue or draft does not replace the `grilling` escalation in Notes.
+
+A `/project-setup` blueprint (`~/.claude/plans/project-*.md`) is read the same way as a draft,
+with Read: every Decided group is copied as `Decided in <blueprint path>: …` and each `To decide`
+line becomes a `⚠ decide`. The spec also takes its Scaffold scope (the OpenSpec install
+verbatim), its README contents and its Owner checklist. It needs no GitHub remote, and it stops
+and asks unless its `Target:` equals `git rev-parse --show-toplevel` (both resolved, so `/tmp`
+versus `/private/tmp` cannot misfire); read it in Phase 1, before any worktree exists. In a repo
+with no tracked files, skip the `scout` dispatch and give `egm-codebase-details` the blueprint
+path as its only context file.
+forge names its own plan `scaffold-<slug>.md`, so it never matches that glob.
 
 Three things stay with you: read the target repo's `CLAUDE.md`/`AGENTS.md` **yourself**, since
 those are orders rather than inventory and a sonnet summary of your own rules is not your
