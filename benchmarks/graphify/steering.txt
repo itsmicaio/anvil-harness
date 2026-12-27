@@ -1,0 +1,1 @@
+When a `graphify` MCP server is connected, query it for repo structure, callers and impact before broad Grep/Read; use Serena for symbol-level lookups and edits.
