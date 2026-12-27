@@ -12,7 +12,7 @@ A harness is everything Claude Code loads from `~/.claude`: the skills, agents, 
 
 ## Why Anvil
 
-- **Two checkpoints, then a local commit.** Every workflow ends at a human stop: `forge` takes an idea to a local commit, `refine` ends in a GitHub issue, `grilling` stress-tests a plan before anything is built. Nothing is pushed unless you ask.
+- **Two checkpoints, then a local commit.** Every workflow ends at a human stop: `forge` takes an idea to a local commit (archiving its OpenSpec change, when it has one), `refine` ends in a GitHub issue, `grilling` stress-tests a plan before anything is built. Nothing is pushed unless you ask.
 - **The writer never grades its own work.** Specs are audited by subagents that see the document and the code it references, never the conversation that produced it.
 - **Assumptions are marked, not buried.** The agent drafts first, marks every guess `⚠ decide`, then asks them all in one batched round, each with its recommendation.
 - **Long sessions stay affordable.** Two compression layers, one per command and one per session, plus cheaper models for mechanical work. See [Token economy](#token-economy).
@@ -48,7 +48,7 @@ The review is a single pass on purpose. The staged gate it replaced once grew a 
 
 ## OpenSpec, per project
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is optional and per project, pinned with mise in the repos that use it. When a repo has an `openspec/` root, `forge` writes its spec to `openspec/changes/<id>/` and drives the project's `/opsx:*` commands. Everywhere else it writes a throwaway plan file in `~/.claude/plans/`, outside the repo, and the harness runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) is a worked example; the routing is in [how it works](docs/how-it-works.md#openspec).
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is optional and per project, pinned with mise in the repos that use it. In a repo with an `openspec/` root, a task that changes behaviour a user or caller can observe gets an OpenSpec change; chores, refactors, docs and fixes that restore specified behaviour get a plan file. For an OpenSpec change, `forge` drives the project's `/opsx:*` commands, from propose to archive. Everywhere else it writes a throwaway plan file in `~/.claude/plans/`, outside the repo, and the harness runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) is a worked example; the routing is in [how it works](docs/how-it-works.md#openspec).
 
 ## Token economy
 
@@ -70,7 +70,7 @@ Four commands cover most days, and each one stops where you decide.
 
 | Command | What it does | Try | Where it stops |
 |---|---|---|---|
-| `/forge` | Idea to committed code in one flow: spec in one pass, zero-context review, TDD | `/forge add a dark-mode toggle to the settings page` | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR |
+| `/forge` | Idea to committed code in one flow: spec in one pass, zero-context review, TDD | `/forge add a dark-mode toggle to the settings page` | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR. In an OpenSpec repo it then archives the change in its own commit once every check in the spec passes, or ends on `Next: /opsx:archive <id>` |
 | `/inspect` | Explains a PR, diff, file or pasted text; judges it or plans a test only on request | `/inspect #128` | After every answer; read-only |
 | `/investigate` | Pair troubleshooting that gathers evidence until a root cause is confirmed | `/investigate checkout returns 500 after the payment webhook retries` | A root-cause report with a fix direction, no code |
 | `/refine` | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge` | `/refine users can't reset their password from the mobile app` | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |

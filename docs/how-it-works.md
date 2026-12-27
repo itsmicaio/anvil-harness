@@ -71,7 +71,10 @@ sequenceDiagram
   gate-->>forge: the command
   forge->>forge: run the gate
   forge->>forge: one Conventional Commit
-  forge-->>You: stop at the local commit
+  opt OpenSpec change
+    forge->>forge: /opsx:archive, archive commit
+  end
+  forge-->>You: stop at the last local commit
 ```
 
 ### Context economy
@@ -101,7 +104,7 @@ flowchart LR
 | [serena](https://github.com/oraios/serena) | Core | Symbol-level code navigation | The agent, started and stopped per session by `serena-hooks`; headroom's own code memory is turned off in its favour |
 | [headroom](https://github.com/headroomlabs-ai/headroom) | Core | `headroom_retrieve` for compressed spans | The agent, registered by `headroom wrap` |
 | [context7](https://github.com/upstash/context7) | Core | Current library docs | The agent, for library lookups |
-| [playwright](https://github.com/microsoft/playwright-mcp) | Optional | Browser checks | Nothing tracked here depends on it |
+| [playwright](https://github.com/microsoft/playwright-mcp) | Optional | Browser checks | forge, for by-hand spec checks, when installed |
 
 MCP configuration lives in your user-level Claude Code config and is deliberately not tracked.
 
@@ -109,14 +112,16 @@ MCP configuration lives in your user-level Claude Code config and is deliberatel
 
 ### OpenSpec
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) is worth adopting in your own project repos, pinned per repo with mise. An `openspec/` root routes `forge` to `openspec/changes/<id>/`; otherwise it writes a plan file outside the repo. The agent runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the worked example, with its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) tree. More in [the workflow notes](design-notes.md#workflow).
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) is worth adopting in your own project repos, pinned per repo with mise. In a repo with an `openspec/` root, a task that changes behaviour a user or caller can observe gets an OpenSpec change; chores, refactors, docs and fixes that restore specified behaviour get a plan file. Without an `openspec/` root, `forge` always writes a plan file outside the repo. In an OpenSpec repo it then archives the change in its own commit once every check in the spec passes, or ends on `Next: /opsx:archive <id>`. The agent runs `openspec init` only when you choose it: by asking, or in `/project-setup`. [`my-blog-v3`](https://github.com/itsmicaio/my-blog-v3) is the worked example, with its [`openspec/specs/`](https://github.com/itsmicaio/my-blog-v3/tree/main/openspec/specs) tree. More in [the workflow notes](design-notes.md#workflow).
 
 ```mermaid
 flowchart TD
   osp{"openspec/ present?"}
-  osp -->|"yes"| chg["openspec/changes/#lt;id#gt;/ with /opsx:*"]
+  osp -->|"yes, behaviour change"| chg["openspec/changes/#lt;id#gt;/ with /opsx:*"]
   chg --> br["branch #lt;type#gt;/#lt;id#gt;"]
+  br --> arc["/opsx:archive #lt;id#gt;, own commit"]
   osp -->|"no"| plan["~/.claude/plans/#lt;name#gt;.md, never committed"]
+  osp -->|"yes, a chore"| plan
 ```
 
 ### EGM
