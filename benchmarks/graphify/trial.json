@@ -1,0 +1,65 @@
+{
+  "graphify_version": "graphify 0.9.135",
+  "mise_spec": [
+    "uv@0.14.0",
+    "pipx:graphifyy[extras=mcp]@0.9.135"
+  ],
+  "step1_checked_at": "2026-12-27",
+  "offline_extract": {
+    "verified": true,
+    "method": "sandbox-exec deny network*",
+    "code_files": 80,
+    "wall_seconds": 5.34,
+    "max_rss_bytes": 149585920,
+    "repo_status_unchanged": true
+  },
+  "offline_update": {
+    "verified": true,
+    "command": "GRAPHIFY_OUT=<G>/graphify-out graphify update <repo>",
+    "wall_seconds": 0.79,
+    "repo_status_unchanged": true,
+    "note": "update has no --out flag; it writes to $GRAPHIFY_OUT"
+  },
+  "needs_update_signal": {
+    "available": false,
+    "note": "needs_update is a hook-side marker; graph_stats reports staleness only when the graph sits inside the repo, so for out-of-repo graphs it prints only 'Built at commit'. Steering line drops the update clause; the launcher refreshes on HEAD mismatch and graphify-mcp hot-reloads graph.json."
+  },
+  "mcp_tools_all": [
+    "query_graph",
+    "affected",
+    "get_node",
+    "get_section",
+    "get_neighbors",
+    "get_community",
+    "god_nodes",
+    "graph_stats",
+    "shortest_path",
+    "import_cycles",
+    "list_prs",
+    "get_pr_impact",
+    "triage_prs"
+  ],
+  "mcp_tools_allowed": [
+    "query_graph",
+    "affected",
+    "get_node",
+    "get_section",
+    "get_neighbors",
+    "get_community",
+    "god_nodes",
+    "graph_stats",
+    "shortest_path",
+    "import_cycles"
+  ],
+  "mcp_tools_excluded": {
+    "list_prs": "GitHub PR feature, out of scope; reaches the network",
+    "get_pr_impact": "GitHub PR feature, out of scope; reaches the network",
+    "triage_prs": "GitHub PR feature, out of scope; reaches the network"
+  },
+  "writing_tools_found": [],
+  "trial": {
+    "started": "2026-12-27",
+    "mode": "before/after: all sessions graphify+scout; baseline = Dec 16-27 snapshot",
+    "decide_by": "2027-01-03"
+  }
+}

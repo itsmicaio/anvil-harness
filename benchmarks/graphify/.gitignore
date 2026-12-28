@@ -1,0 +1,13 @@
+# Whitelist: only the launcher wiring is tracked. Measurement scripts and trial
+# output (derived from private session transcripts) stay local.
+/*
+
+!/.gitignore
+!/agents
+!/steering.txt
+!/tests
+!/trial-launch
+!/trial.json
+
+/tests/*
+!/tests/test_launch.py

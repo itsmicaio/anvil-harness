@@ -1,0 +1,257 @@
+#!/bin/zsh -f
+
+SELF=${0:A}
+W=${TRIAL_W:-${SELF:h}}
+HEADROOM=${TRIAL_HEADROOM:-$HOME/.local/bin/headroom}
+MISE=${TRIAL_MISE:-$HOME/.local/bin/mise}
+GRAPH_ROOT=${TRIAL_GRAPH_ROOT:-$HOME/.cache/graphify}
+PROJECTS=${TRIAL_PROJECTS:-$HOME/.claude/projects}
+RANDOM_SOURCE=${TRIAL_RANDOM:-/dev/urandom}
+WAIT=${TRIAL_WAIT_SECONDS:-60}
+JQ=/usr/bin/jq
+GV=(uv@0.14.0 'pipx:graphifyy[extras=mcp]@0.9.135')
+CODE_EXTENSIONS=(ts tsx js jsx mjs py go rs java kt rb php cs swift scala c cc cpp h hpp vue svelte)
+CODE_GLOBS=("*."${^CODE_EXTENSIONS})
+SUBCOMMANDS=(accept-program agents attach auth auto-mode doctor gateway import install logs mcp
+  plugin plugins purge respawn rm setup-token stop kill ultrareview update upgrade)
+UUID_PATTERN='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
+PROBE_PROMPT='Call the graphify graph_stats tool and report its output. Then dispatch the scout agent, asking it to list the graphify tools it has and to call one of them.'
+
+# The background job that owns the lock taken by the launcher.
+if [[ $1 == --trial-job ]]; then
+  mode=$2 top=$3 graph=$4 sha=$5 tmp=$4.tmp.$$
+  trap 'rm -rf -- "$tmp"; rmdir -- "$graph.lock"' EXIT
+  trap 'exit 1' TERM
+  # mise would otherwise read, and may reject, the repo's own config
+  cd /
+  if [[ $mode == build ]]; then
+    $MISE exec $GV -- graphify extract $top --code-only --out $tmp || exit 1
+    [[ -f $tmp/graphify-out/graph.json ]] || exit 1
+    print -r -- $sha > $tmp/.ready || exit 1
+    rm -rf -- $graph
+    mv -- $tmp $graph
+  else
+    GRAPHIFY_OUT=$graph/graphify-out $MISE exec $GV -- graphify update $top || exit 1
+    print -r -- $sha > $graph/.ready
+  fi
+  exit
+fi
+
+draw() {
+  local number
+  number=$(od -An -N4 -tu4 $RANDOM_SOURCE) || return 1
+  number=${number//[[:space:]]/}
+  [[ $number == <-> ]] || return 1
+  (( number %= 100 ))
+  if (( number < 20 )); then
+    print holdout
+  elif (( number < 60 )); then
+    print graphify
+  else
+    print graphify+scout
+  fi
+}
+
+pass_through() {
+  [[ $GRAPHIFY_TRIAL == off ]] && return 0
+  # A workspace with its own config dir runs its own harness and keeps its transcripts elsewhere.
+  local default_config=$HOME/.claude
+  [[ -n $CLAUDE_CONFIG_DIR && ${CLAUDE_CONFIG_DIR:A} != ${default_config:A} ]] && return 0
+  local arg
+  for arg in "$@"; do
+    case $arg in
+      # "--" would turn the appended flags into prompt text
+      -p|--print|-v|--version|-h|--help|--session-id*|--bg|--background|--cloud*|--teleport*|--from-pr*|--fork-session|--)
+        return 0 ;;
+    esac
+    (( ${SUBCOMMANDS[(Ie)$arg]} )) && return 0
+  done
+  return 1
+}
+
+resume_target() {
+  if [[ $1 =~ $UUID_PATTERN ]]; then
+    resume=id resume_id=${1:l}
+  else
+    resume=picker
+  fi
+}
+
+find_resume() {
+  local args=("$@") i
+  for (( i = 1; i <= $#args; i++ )); do
+    case $args[i] in
+      -r|--resume) resume_target "$args[i+1]" ;;
+      --resume=*) resume_target "${args[i]#--resume=}" ;;
+      -c|--continue) resume=continue ;;
+    esac
+  done
+}
+
+newest_transcript_id() {
+  local cwd=$(pwd -P)
+  local files=($PROJECTS/${cwd//[^a-zA-Z0-9]/-}/*.jsonl(Nom))
+  (( $#files )) && resume_id=${files[1]:t:r}
+}
+
+inspect_repo() {
+  local common
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+  common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  key=${${common//\//-}//./-}
+  graph=$GRAPH_ROOT/$key
+  head=$(git rev-parse --verify -q HEAD)
+}
+
+eligible() {
+  [[ -n $head ]] || return 1
+  local count
+  count=$(git -C $top ls-files -z -- $CODE_GLOBS | tr -cd '\0' | wc -c)
+  (( count >= 50 ))
+}
+
+start_job() {
+  nohup /bin/zsh -f $SELF --trial-job $1 $top $graph $head </dev/null >>$W/logs/$key.log 2>&1 &
+  job=$!
+}
+
+ensure_graph() {
+  local ready=$graph/.ready i stale
+  mkdir -p $GRAPH_ROOT $W/logs || return 1
+  # A job killed without running its trap (SIGKILL, reboot) leaves the lock behind.
+  stale=($graph.lock(N/mm+15))
+  (( $#stale )) && rmdir -- $graph.lock 2>/dev/null
+  if [[ -f $ready ]]; then
+    graph_sha=$(<$ready)
+    [[ $graph_sha != $head ]] && mkdir $graph.lock 2>/dev/null && start_job update
+    return 0
+  fi
+  mkdir $graph.lock 2>/dev/null || return 0
+  start_job build
+  print -u2 "graphify: building the code graph for this repo, waiting up to ${WAIT}s"
+  for (( i = 0; i < WAIT; i++ )); do
+    kill -0 $job 2>/dev/null || break
+    sleep 1
+  done
+  [[ -f $ready ]] && graph_sha=$(<$ready)
+  return 0
+}
+
+arm_flags() {
+  [[ $1 == graphify || $1 == graphify+scout ]] || return 0
+  local config=$W/mcp/$key.json steering tools denied agents
+  mkdir -p $W/mcp || return 1
+  $JQ -cn --arg command $MISE --arg graph $graph/graphify-out/graph.json \
+    '{mcpServers: {graphify: {command: $command, args: ($ARGS.positional + ["--", "graphify-mcp", $graph])}}}' \
+    --args exec $GV > $config.$$ || return 1
+  mv -- $config.$$ $config || return 1
+  [[ -r $W/steering.txt ]] || return 1
+  steering=$(<$W/steering.txt)
+  tools=$($JQ -r '.mcp_tools_allowed | map("mcp__graphify__" + .) | join(",")' $W/trial.json) || return 1
+  # --allowedTools only skips the permission prompt; --disallowedTools removes the tools.
+  denied=$($JQ -r '.mcp_tools_excluded | keys_unsorted | map("mcp__graphify__" + .) | join(",")' $W/trial.json) || return 1
+  [[ -n $steering && -n $tools && -n $denied ]] || return 1
+  extra+=(--mcp-config=$config --append-system-prompt=$steering --allowedTools=$tools --disallowedTools=$denied)
+  if [[ $1 == graphify+scout ]]; then
+    agents=$($JQ -c . $W/agents/scout-graph.json) || return 1
+    extra+=(--agents=$agents)
+  fi
+}
+
+record() {
+  local line
+  line=$($JQ -cn \
+    --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg session_id "$1" --arg cwd "$(pwd -P)" \
+    --arg key "$key" --arg head "$head" --arg graph_sha "$graph_sha" --arg arm "$2" \
+    '$ARGS.named | map_values(if . == "" then null else . end)') || return 1
+  print -r -- $line >> $W/ledger.jsonl
+}
+
+new_session_id() {
+  session_id=$(uuidgen | tr A-Z a-z)
+  [[ $session_id =~ $UUID_PATTERN ]] || return 1
+  extra+=(--session-id=$session_id)
+}
+
+plan_new_session() {
+  local arm=ineligible
+  if inspect_repo && eligible; then
+    ensure_graph || return 1
+    if [[ -f $graph/.ready ]]; then
+      if [[ -n $TRIAL_FORCE_ARM ]]; then
+        arm=$TRIAL_FORCE_ARM
+      else
+        arm=$(draw) || return 1
+      fi
+    else
+      arm=warming
+    fi
+  fi
+  new_session_id || return 1
+  arm_flags $arm || return 1
+  record $session_id $arm
+}
+
+recorded_arm() {
+  [[ -n $resume_id && -f $W/ledger.jsonl ]] || return 0
+  $JQ -rR --arg id $resume_id \
+    'fromjson? | select(.session_id == $id and .arm != "resume") | .arm' $W/ledger.jsonl | tail -n 1
+}
+
+# No --session-id here: claude rejects it together with --resume or --continue.
+plan_resume() {
+  local arm
+  [[ $resume == continue ]] && newest_transcript_id
+  if [[ $resume == picker ]]; then
+    arm=graphify
+  else
+    arm=$(recorded_arm)
+  fi
+  if inspect_repo && eligible && [[ $arm == graphify* ]]; then
+    ensure_graph || return 1
+    [[ -f $graph/.ready ]] && { arm_flags $arm || return 1 }
+  fi
+  record "$resume_id" resume
+}
+
+plan_probe() {
+  inspect_repo && eligible || { print -u2 "probe: not an eligible repo"; return 1 }
+  ensure_graph || return 1
+  [[ -f $graph/.ready ]] || { print -u2 "probe: the graph is not ready, retry shortly"; return 1 }
+  extra=(-p $PROBE_PROMPT)
+  new_session_id || return 1
+  arm_flags graphify+scout || return 1
+  record $session_id probe || return 1
+  print -u2 "probe: session $session_id"
+}
+
+plan() {
+  local extra=() top key graph head graph_sha session_id job resume resume_id
+  if [[ $1 == --probe ]]; then
+    plan_probe || return 1
+  else
+    find_resume "$@"
+    if [[ -n $resume ]]; then
+      plan_resume || return 1
+    else
+      plan_new_session || return 1
+    fi
+  fi
+  print -rn -- ${(pj:\0:)extra}
+}
+
+if [[ $1 == --draw-only ]]; then
+  draw
+  exit
+fi
+
+if [[ $1 == --probe ]]; then
+  planned=$(plan --probe) || exit 1
+  exec $HEADROOM wrap claude "${(@0)planned}"
+fi
+
+# plan runs in a subshell, so even a fatal shell error leaves the original command intact
+if ! pass_through "$@" && planned=$(plan "$@") && [[ -n $planned ]]; then
+  exec $HEADROOM wrap claude "$@" "${(@0)planned}"
+fi
+exec $HEADROOM wrap claude "$@"
