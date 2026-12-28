@@ -12,7 +12,7 @@ Print the block below exactly as written, as rendered Markdown, and nothing else
 
 | Command | What it's for |
 |---|---|
-| `/forge <idea or #issue>` | Idea to committed code: spec, zero-context review, TDD. Stops at spec approval, the `Forge it` prompt, then a local commit |
+| `/forge <idea or #issue>` | Idea to committed code: spec, zero-context review, TDD. Stops at spec approval, the `Forge it` prompt, then a local commit, plus an archive commit in OpenSpec repos |
 | `/refine <idea or #issue>` | Discovery that ends in a GitHub issue, ready for `/forge` |
 | `/investigate <symptom>` | Pair debugging until a root cause is confirmed; a report, never a fix |
 | `/inspect [PR, diff, file]` | Explain a change in plain language; then type `hate it` or `how to test` |

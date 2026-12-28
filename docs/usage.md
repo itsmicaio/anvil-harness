@@ -22,8 +22,9 @@ flowchart TD
   ps["/project-setup"] --> stop0["human stop: Scaffold it"]
   stop0 -->|"forge on the blueprint"| forge
   forge --> osp{"openspec/ present?"}
-  osp -->|"yes"| specos["spec in openspec/changes"]
+  osp -->|"yes, behaviour change"| specos["spec in openspec/changes"]
   osp -->|"no"| specplan["spec in a plan file"]
+  osp -->|"yes, a chore"| specplan
   specos --> chk1["★ checkpoint 1: approve spec"]
   specplan --> chk1
   chk1 --> chk2["★ checkpoint 2"]
@@ -31,6 +32,8 @@ flowchart TD
   chk2 -->|"Forge it and push"| work
   work --> cmt["local commit"]
   cmt -.->|"only after Forge it and push"| push["push + PR"]
+  cmt -->|"OpenSpec change"| arc["archive commit"]
+  arc -.->|"only after Forge it and push"| push
 ```
 
 Four paths cover most days.
@@ -75,14 +78,14 @@ When the work should wait, or someone else will build it:
 
 | Command | Invocation | What it does | Where it stops |
 |---|---|---|---|
-| `/forge` | Model-invocable | Idea to committed code in one flow: spec in one pass, zero-context review, TDD. [SKILL.md](../skills/forge/SKILL.md), [design notes](design-notes.md#forge) | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR |
+| `/forge` | Model-invocable | Idea to committed code in one flow: spec in one pass, zero-context review, TDD. [SKILL.md](../skills/forge/SKILL.md), [design notes](design-notes.md#forge) | Spec approval, then the `Forge it` prompt, then a local commit. `Forge it and push` also pushes and opens a PR. In an OpenSpec repo it then archives the change in its own commit once every check in the spec passes, or ends on `Next: /opsx:archive <id>`. |
 | `/refine` | Model-invocable | Discovery that ends in a GitHub issue grounded in the codebase, ready for `/forge`. [SKILL.md](../skills/refine/SKILL.md), [design notes](design-notes.md#refine) | The `File it` prompt. `File it and forge` files the issue and hands it to `/forge`; `Forge without filing` hands `/forge` the local draft instead |
 | `/inspect` | Typed only | Explains a PR, diff, file or pasted text; judges it or plans a test only on request. [SKILL.md](../skills/inspect/SKILL.md), [design notes](design-notes.md#inspect) | After every answer; read-only |
 | `/investigate` | Typed only | Pair troubleshooting that gathers evidence until a root cause is confirmed. [SKILL.md](../skills/investigate/SKILL.md), [design notes](design-notes.md#investigate) | A root-cause report with a fix direction, no code |
 | `/project-setup` | Typed only | Turns a project description into a blueprint, one stage at a time, for `/forge` to scaffold. [SKILL.md](../skills/project-setup/SKILL.md), [design notes](design-notes.md#project-setup) | The `Scaffold it` prompt; nothing is written outside `~/.claude/plans/` before it |
 | `/anvil-help` | Typed only | Prints a one-screen list of the harness's commands. [SKILL.md](../skills/anvil-help/SKILL.md) | After printing; read-only |
 | `/egm:egm-review` | Typed only, from the egm plugin | Deliberate staged review of a design document through EGM's lenses, outside `forge`'s single pass | At each stage checkpoint; writes its reports to the working directory and edits the document only when you approve fixes |
-| `/opsx:*` | From OpenSpec, per project | Spec-driven change commands; `forge` drives `/opsx:propose` and `/opsx:apply` in repos that have an `openspec/` root | Owned by OpenSpec; inside `forge`, `/opsx:propose`'s planning boundary coincides with checkpoint 1 |
+| `/opsx:*` | From OpenSpec, per project | Spec-driven change commands; `forge` drives `/opsx:propose`, `/opsx:apply` and `/opsx:archive` for an OpenSpec change, in repos that have an `openspec/` root | Owned by OpenSpec; inside `forge`, `/opsx:propose`'s planning boundary coincides with checkpoint 1 |
 
 Model-invocable commands also fire from plain requests such as "let's build X" or "open an issue for Y". Typed-only commands run only when you type them.
 
@@ -94,9 +97,9 @@ Model-invocable commands also fire from plain requests such as "let's build X" o
 /forge https://github.com/<owner>/<repo>/issues/42
 ```
 
-An issue can be given as `#n`, a URL or `owner/repo#n`, and a `refine` draft path is read the same way. A `/project-setup` blueprint is read the same way too, and needs no GitHub remote. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. The spec goes to `openspec/changes/<id>/` when the repo has an `openspec/` root, and to `~/.claude/plans/<name>.md` otherwise. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
+An issue can be given as `#n`, a URL or `owner/repo#n`, and a `refine` draft path is read the same way. A `/project-setup` blueprint is read the same way too, and needs no GitHub remote. Its decided items become constraints in the spec, and its open questions become `⚠ decide` markers. In a repo with an `openspec/` root, a task that changes behaviour a user or caller can observe gets an OpenSpec change; chores, refactors, docs and fixes that restore specified behaviour get a plan file. Everywhere else it goes to `~/.claude/plans/<name>.md`. When the tree has uncommitted changes, the work happens in a worktree under `.claude/worktrees/<id>`, so your tree stays untouched.
 
-It stops at spec approval, then at the `Forge it` prompt, then at a local commit. See [At a checkpoint](#at-a-checkpoint).
+It stops at spec approval, then at the `Forge it` prompt, then at a local commit. In an OpenSpec repo it then archives the change in its own commit once every check in the spec passes, or ends on `Next: /opsx:archive <id>`. See [At a checkpoint](#at-a-checkpoint).
 
 ### `grilling`
 
@@ -163,9 +166,10 @@ From the egm plugin, not this repo. Use it when you deliberately want a document
 ```text
 /opsx:propose
 /opsx:apply
+/opsx:archive
 ```
 
-From [OpenSpec](https://github.com/Fission-AI/OpenSpec), in repos that pin it. You rarely type these yourself: in a repo with an `openspec/` root, `forge` drives `/opsx:propose` for the spec and `/opsx:apply` for the tasks.
+From [OpenSpec](https://github.com/Fission-AI/OpenSpec), in repos that pin it. You rarely type these yourself: for an OpenSpec change, `forge` drives `/opsx:propose` for the spec, `/opsx:apply` for the tasks and `/opsx:archive` to close the change.
 
 ## At a checkpoint
 
@@ -173,7 +177,7 @@ Every command that acts stops first and asks through a prompt, not through prose
 
 - **`⚠ decide` questions.** `forge` and `refine` write the draft first and mark each assumption with `⚠ decide`. Then they ask about those markers in one batched round, each with the recommended option first. Answer the questions; you never edit the file. Pick "Other" to give your own answer.
 - **The `Forge it` prompt.** The options are `Forge it`, `Forge it and push` and `Not yet`, and none is marked recommended. Typing "yes" doesn't count; it asks the prompt again. `Not yet` ends the turn and keeps the spec.
-- **After `Forge it`.** `forge` runs to a green local gate without asking again. It stops only for a gate failure the spec doesn't resolve, a hard blocker such as missing credentials or an irreversible action, or scope the spec never described. It ends at a local commit. Push and PR happen only with `Forge it and push` or a separate request.
+- **After `Forge it`.** `forge` runs to a green local gate without asking again. It stops only for a gate failure the spec doesn't resolve, a hard blocker such as missing credentials or an irreversible action, or scope the spec never described. It ends at a local commit. Push and PR happen only with `Forge it and push` or a separate request. In an OpenSpec repo it then archives the change in its own commit once every check in the spec passes, or ends on `Next: /opsx:archive <id>`.
 
 ## Reading condensed output
 

@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `forge` reads a `/project-setup` blueprint (`~/.claude/plans/project-*.md`) as its input, with no GitHub remote needed.
 - The `CLAUDE.md` rule and `forge` now allow `openspec init` when the owner chose it, by asking or by picking it in `/project-setup`. Unprompted proposals stay banned.
+- `forge` archives the change when the run's spec is an OpenSpec change and every check in it passes: it ticks `tasks.md`, runs by-hand checks itself when it can, validates, syncs the delta specs and commits the archive separately. When it can't, its last line names `/opsx:archive <id>`.
+- `forge` uses an OpenSpec change only for behaviour changes; chores in an OpenSpec repo get a plan file.
 
 ### Upgrading
 

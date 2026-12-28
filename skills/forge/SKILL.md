@@ -6,7 +6,8 @@ description: Takes a feature, fix or change from idea to committed code in one f
 # forge
 
 One flow from idea to commit, with exactly two human checkpoints. Phase 1 produces a reviewed
-spec and ends when the user approves it. Phase 2 implements it and ends at a local commit.
+spec and ends when the user approves it. Phase 2 implements it and ends at a local commit,
+then archives the OpenSpec change when the run has one.
 
 ## Core rules
 
@@ -20,8 +21,9 @@ These hold for the entire run:
   `▸ forge · <n>/8 <name>`, where `<n>` is the step number and the names are `locate`,
   `explore`, `generate`, `review`, `classify`, `print`, `questions`, `stop` (e.g.
   `▸ forge · 4/8 review`). Phase 2: `▸ forge · isolate`, `▸ forge · task N/M` (N is the task
-  about to start, M the total), `▸ forge · gate`, `▸ forge · commit`. Never put the phase
-  name in a marker. `▸ forge · done` after the commit, after `Not yet`, or on any Phase 2
+  about to start, M the total), `▸ forge · gate`, `▸ forge · commit`,
+  `▸ forge · archive` (whenever step 5 runs, never in a plan-file run). Never put the phase
+  name in a marker. `▸ forge · done` after the last commit, after `Not yet`, or on any Phase 2
   stop condition.
 - **Generate first, then ask.** Never interview before the artifact exists. Write the spec,
   mark what you assumed, and *then* put those assumptions to the user as questions. The order
@@ -49,14 +51,17 @@ These hold for the entire run:
 - **Spawn bare agent names only.** `scout`, `forge-hand` and `gate-runner` exist only in
   `~/.claude/agents/`, so a misspelled name resolves to nothing and fails silently — exactly
   how the `egm:`-scoped form fails.
-- **Phase 2 ends at a commit.** Push and PR require a separate, explicit request.
+- **Phase 2 ends at a commit, or at an archive commit in an OpenSpec run.** Push and PR require a
+  separate, explicit request.
 
 ## Phase 1 — Spec
 
 ### 1. Locate the artifact of record
 
-`openspec/` present → the artifacts live in `openspec/changes/<id>/`. Absent → a single plan
-file at `~/.claude/plans/<name>.md`.
+`openspec/` present and the task adds, changes or removes behaviour a user or caller can observe →
+`openspec/changes/<id>/`. A chore, CI or dependency change, refactor, docs change or a fix that
+restores behaviour the specs already describe → the plan file, even there. Mark the call
+`⚠ decide`. Absent → a single plan file at `~/.claude/plans/<name>.md`.
 
 Never run `openspec init`, and never let a command create a root as a side effect. If the
 directory is absent, that is the answer — not a problem to fix. The one exception is an install
@@ -269,16 +274,22 @@ Drive the repo's apply loop where one exists (`/opsx:apply` walks `tasks.md` and
 `- [ ]` → `- [x]`); without OpenSpec, the spec's Steps are the task list. When `TaskCreate` is
 available, create one task per Step (per `tasks.md` item in an OpenSpec repo) before
 delegating; set a task `in_progress` when delegated and `completed` only after your own re-run
-of its test passes. When the Task tools are absent, skip this silently. Delegate each task
-to `forge-hand` (sonnet), handing it the absolute working directory, the spec, the task, and
-the running `file:line` list of what earlier tasks created — without that last item, task 5
-rewrites the helper task 3 added.
+of its test passes. When the Task tools are absent, skip this silently. In an OpenSpec run, tick a
+task's `tasks.md` box when your own re-run of its test passes, with or without the Task tools, and
+commit the ticks with the code. Delegate each task to `forge-hand` (sonnet), handing it the
+absolute working directory, the spec, the task, and the running `file:line` list of what earlier
+tasks created — without that last item, task 5 rewrites the helper task 3 added.
 
 It writes the failing test first and returns that output verbatim, per
 `superpowers:test-driven-development`. Read every diff it returns and re-run that task's test
 yourself before moving on. Append the running list to the artifact as you go: it is
 load-bearing and conversational memory does not survive compaction. One Conventional Commit at
-the end, not one per task.
+the end, not one per task (step 5 adds one archive commit in an OpenSpec run).
+
+A task that is a by-hand check, in either world, you run yourself after the code tasks, through the
+`run` skill or a browser tool such as Playwright when the session has one, ticking it on a pass.
+One that needs real credentials, a real account, a device or an irreversible action stays open and
+is named in the report.
 
 ### 3. Run the local gate — discover it, don't invent it
 
@@ -295,10 +306,29 @@ dispatch entirely when that `CLAUDE.md`, which you read in Phase 1, already name
 Run language tools through `mise`. A gate that does not exist is not a passing gate — say so
 rather than claiming green.
 
-### 4. Commit, then stop
+### 4. Commit
 
-Commit to the branch using Conventional Commits. **Stop there.** Push and PR are a separate
-request; picking `Forge it and push` authorizes both in one turn.
+Commit to the branch using Conventional Commits.
+
+### 5. Archive the OpenSpec change, then stop
+
+Only when Phase 1 step 1 chose `openspec/changes/<id>/`; a plan-file run stops after step 4.
+
+Run `mise exec -- openspec validate <id> --strict`, then the project's `/opsx:archive <id>`
+inline, never through `forge-hand`, with one override: answer its prompts yourself,
+`Sync now` when the delta specs need syncing and `Archive now` when they are already synced.
+Stage `openspec/` and commit as `docs(openspec): archive <id>`.
+
+Skip the archive when a check in the spec is still open, validation fails, a capability is
+sync-blocked, the change lives in a store, or the workflow stops for any other reason. On a
+skip, `git restore openspec/specs` and `git clean -fd openspec/specs` undo any main spec a
+failed sync wrote or created; step 4 committed everything else. This is not a stop condition.
+End the run's report with one line:
+`Archived: <archive path>, specs <synced | no delta specs>` or
+`Not archived: <open check or reason>. Next: /opsx:archive <id>`.
+
+**Stop there.** Push and PR are a separate request; picking `Forge it and push` authorizes
+both in one turn, and pushes every commit.
 
 ## Notes
 
